@@ -62,5 +62,21 @@ class AuthRepo(
         )
     }
 
+    suspend fun deleteAcc():Response<DeleteAccountRes> {
+        val token = "Bearer ${sessionManager.getAccessToken()}"
+        Log.d("m", token)
+        return api.deleteAcc(
+            token = token
+        )
+    }
+
+    suspend fun getMyProfile():Response<User> {
+        val token = "Bearer ${sessionManager.getAccessToken()}"
+        Log.d("m", token)
+        return api.getMyProfile(
+            token = token
+        )
+    }
+
 
 }

@@ -68,12 +68,4 @@ interface CommApiInterface {
     ): Response<List<InboxRes>>
 
 
-
-
-
-
-
-
-
-
 }

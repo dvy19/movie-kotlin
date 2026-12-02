@@ -27,7 +27,12 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.movie.auth.AuthVM
+import com.example.movie.components.DeleteAccountBottomSheet
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -44,6 +49,17 @@ fun Settings(
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+
+    val viewModel:AuthVM=viewModel()
+
+
+
+
+
+    var showDeleteSheet by remember { mutableStateOf(false) }
+    var isDeleting by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
 
     Scaffold(
         topBar = {
@@ -158,17 +174,21 @@ fun Settings(
     }
 
     // Confirmation Dialog: Delete Profile
-    if (showDeleteDialog) {
-        ConfirmationDialog(
-            title = "Delete Profile?",
-            message = "This action cannot be undone. All your movie reviews, saved posts, and profile data will be permanently deleted.",
-            confirmLabel = "Delete Forever",
-            isDestructive = true,
-            onConfirm = {
-                showDeleteDialog = false
-                onDeleteProfileConfirm()
+    if (showDeleteSheet) {
+        DeleteAccountBottomSheet(
+            username = "cinephile_leo",
+            isDeleting = isDeleting,
+            onDismiss = { showDeleteSheet = false },
+            onConfirmDelete = {
+                scope.launch {
+                    isDeleting = true
+                    viewModel.deleteAccount()
+                    delay(1500)
+                    isDeleting = false
+                    showDeleteSheet = false
+                    mainNavController.navigate("home")
+                }
             },
-            onDismiss = { showDeleteDialog = false }
         )
     }
 }

@@ -53,7 +53,21 @@ fun RootNav(innerPadding: PaddingValues) {
         composable(Screens.MainScreen.route){
             MainScreen(
                 rootNavController,
-                innerPadding)
+                innerPadding,
+
+                onLogout = {
+                    rootNavController.navigate("login") {
+                        popUpTo("main") { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
+                onAccountDeleted = {
+                    rootNavController.navigate("signup") {
+                        popUpTo("main") { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            )
 
         }
 

@@ -1,8 +1,10 @@
 package com.example.movie.auth
 
+import androidx.room.Delete
 import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
@@ -45,6 +47,16 @@ interface AuthInterface{
     suspend fun getUserDetails(
         @Header("Authorization") token: String,
         @Path("id") id:Int
+    ):Response<User>
+
+    @DELETE("accounts/delete-account/")
+    suspend fun deleteAcc(
+        @Header("Authorization") token: String
+    ) : Response<DeleteAccountRes>
+
+    @GET("accounts/get-self-profile/")
+    suspend fun getMyProfile(
+        @Header("Authorization") token: String
     ):Response<User>
 
 

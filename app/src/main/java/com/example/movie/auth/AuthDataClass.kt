@@ -61,6 +61,7 @@ data class User(
 
 
 
+
 /* all user details
 
 [
@@ -82,3 +83,8 @@ data class User(
     }
 ]
  */
+
+
+data class DeleteAccountRes(
+    var message:String
+)

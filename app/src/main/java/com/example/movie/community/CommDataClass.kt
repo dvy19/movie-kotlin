@@ -225,6 +225,7 @@ data class Post(
 }
  */
 
+
 data class AllSurveyResponse(
     val data:List<Survey>
 )

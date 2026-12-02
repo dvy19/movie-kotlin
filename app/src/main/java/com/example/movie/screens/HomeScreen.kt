@@ -85,7 +85,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    mainNavController: NavController
+    mainNavController: NavController,
+    onLogout: () -> Unit
 ) {
 
 

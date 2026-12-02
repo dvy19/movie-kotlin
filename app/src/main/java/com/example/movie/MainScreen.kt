@@ -32,7 +32,9 @@ import com.example.movie.screens.sampleUser
 @Composable
 fun MainScreen(
     rootNavController: NavController,
-    innerPadding: PaddingValues
+    innerPadding: PaddingValues,
+    onLogout: () -> Unit,
+    onAccountDeleted: () -> Unit
 ) {
     val mainNavController = rememberNavController()
 
@@ -53,7 +55,10 @@ fun MainScreen(
         ) {
 
             composable(Screens.HomeScreen.route) {
-                HomeScreen(mainNavController)
+                HomeScreen(
+                    mainNavController,
+                    onLogout = onLogout
+                )
             }
 
             composable(
@@ -86,7 +91,9 @@ fun MainScreen(
 
             composable(Screens.Settings.route){
                 Settings(
-                    mainNavController
+                    mainNavController,
+                    onLogoutConfirm = onLogout,
+                    onDeleteProfileConfirm = onAccountDeleted
                 )
 
             }

@@ -24,32 +24,21 @@ import androidx.navigation.NavHostController
 // Note: Ensure Coil is added to your dependencies if loading network images:
 // implementation("io.coil-kt:coil-compose:2.6.0")
 import coil.compose.AsyncImage
+import com.example.movie.auth.AuthVM
+import com.example.movie.auth.GetSelfProfileState
 import com.example.movie.auth.SessionManager
+import com.example.movie.auth.User
 import com.example.movie.community.CommRepo
 import com.example.movie.community.CommVMFac
 import com.example.movie.community.CommViewModel
 import com.example.movie.community.GetMyPostsState
 import com.example.movie.components.MoviePostCard
 
-// Sample data classes matching typical user & post structures
-data class UserProfile(
-    val name: String,
-    val username: String,
-    val email: String,
-    val profileImageUrl: String?
-)
 
-val sampleUser = UserProfile(
-    name = "Aarav Sharma",
-    username = "cinephile_aarav",
-    email = "aarav.sharma@cinesphere.app",
-    profileImageUrl = "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80"
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun  ProfileScreen(
-    user: UserProfile,
 
     onSettingsClick: () -> Unit,
     // Pass your existing MoviePostCard composable or invoke it directly inside items()
@@ -64,11 +53,19 @@ fun  ProfileScreen(
         )
     )
 
+    val authVM: AuthVM= viewModel()
+
+    val getSelfProfileState by authVM.getSelfProfileState.collectAsState()
+
+
+
 
     val getMyPostsState by viewModel.getMyPostsState.collectAsState()
 
     LaunchedEffect(Unit) {
         viewModel.get_my_posts(category = null)
+
+        authVM.getMyProfile()
     }
 
     Scaffold(
@@ -105,8 +102,23 @@ fun  ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // Top Section: User Details
-            item {
-                UserHeaderSection(user = user)
+
+            when(val state=getSelfProfileState){
+                is GetSelfProfileState.Idle -> {
+
+                }
+                is GetSelfProfileState.Loading -> {
+
+                }
+                is GetSelfProfileState.Success -> {
+                    val user=state.data
+                    item {
+                        UserHeaderSection(user = user)
+                    }
+                }
+                is GetSelfProfileState.Error -> {
+
+                }
             }
 
 
@@ -188,7 +200,7 @@ fun  ProfileScreen(
 
 
 @Composable
-private fun UserHeaderSection(user: UserProfile) {
+private fun UserHeaderSection(user: User) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -204,9 +216,9 @@ private fun UserHeaderSection(user: UserProfile) {
                 .border(2.dp, Color(0xFFE50914), CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            if (!user.profileImageUrl.isNullOrBlank()) {
+            if (!user.profile.isNullOrBlank()) {
                 AsyncImage(
-                    model = user.profileImageUrl,
+                    model = user.profile,
                     contentDescription = "Profile Picture",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -234,7 +246,7 @@ private fun UserHeaderSection(user: UserProfile) {
 
         // Username Handle
         Text(
-            text = "@${user.username.removePrefix("@")}",
+            text = "@${user.name.removePrefix("@")}",
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
             color = Color(0xFFE50914) // Cinematic red accent
         )
@@ -243,7 +255,7 @@ private fun UserHeaderSection(user: UserProfile) {
 
         // Email Address
         Text(
-            text = user.email,
+            text = user.mail,
             style = MaterialTheme.typography.bodySmall,
             color = Color(0xFFE0E0E0).copy(alpha = 0.65f)
         )

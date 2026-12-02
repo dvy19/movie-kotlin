@@ -40,6 +40,13 @@ sealed class GetUserState{
     data class Error(val message: String) : GetUserState()
 }
 
+sealed class GetSelfProfileState{
+    object Idle : GetSelfProfileState()
+    object Loading : GetSelfProfileState()
+    data class Success(val data: User) : GetSelfProfileState()
+    data class Error(val message: String) : GetSelfProfileState()
+}
+
 class AuthVM(application: Application): AndroidViewModel(application){
 
     private val _registerState = MutableStateFlow<RegisterState>(RegisterState.Idle)
@@ -53,6 +60,9 @@ class AuthVM(application: Application): AndroidViewModel(application){
 
     private val _getUserState = MutableStateFlow<GetUserState>(GetUserState.Idle)
     val getUserState = _getUserState.asStateFlow()
+
+    private val _getSelfProfileState = MutableStateFlow<GetSelfProfileState>(GetSelfProfileState.Idle)
+    val getSelfProfileState = _getSelfProfileState.asStateFlow()
 
 
 
@@ -207,6 +217,47 @@ class AuthVM(application: Application): AndroidViewModel(application){
             }
         }
             }
+
+
+    fun deleteAccount(){
+        viewModelScope.launch {
+            try {
+                val response = repo.deleteAcc()
+                if(response.isSuccessful && response.body()!=null) {
+                    Log.d("m","success")
+                }
+                else{
+                    Log.d("m","error")
+                }
+            }
+
+            catch (e: Exception) {
+                Log.d("m", e.message.toString())
+                Log.d("m", e.toString())
+                Log.d("m", e.stackTraceToString())
+            }
+        }
+    }
+
+    fun getMyProfile() {
+        _getSelfProfileState.value = GetSelfProfileState.Loading
+        viewModelScope.launch {
+            try {
+                val response = repo.getMyProfile()
+                if (response.isSuccessful && response.body() != null) {
+                    _getSelfProfileState.value = GetSelfProfileState.Success(response.body()!!)
+
+                    Log.d("m", response.body().toString())
+
+                } else {
+                    _getSelfProfileState.value = GetSelfProfileState.Error(response.message())
+                }
+            } catch (e: Exception) {
+                _getSelfProfileState.value = GetSelfProfileState.Error(e.message ?: "Unknown error")
+            }
+        }
+    }
+
 
 
 }
