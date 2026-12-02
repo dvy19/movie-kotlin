@@ -42,7 +42,7 @@ class MovieRepo {
 
     suspend fun getMovieDetails(
         movieId: String
-    ): Response<PopularMovie> {
+    ): Response<MovieDetails> {
         return api.getMovieDetails(
             movieId = movieId
         )

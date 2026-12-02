@@ -133,7 +133,8 @@ fun OfflineSavedMovieScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.White)
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
@@ -262,7 +263,7 @@ fun MovieCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "🔥 Popularity: ${String.format("%.1f", 0)}",
+                        text = "🔥 Popularity: ${String.format("%.1f", 0.0)}",
                         color = Color(0xFFFFC107), // Amber/Gold accent for stats
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium

@@ -23,11 +23,11 @@ import com.example.movie.screens.MovieDetailScreen
 import com.example.movie.screens.MovieFeedScreen
 import com.example.movie.screens.MovieFilterState
 import com.example.movie.screens.MovieGridScreen
+import com.example.movie.screens.OfflineSavedMovieScreen
 import com.example.movie.screens.ProfileScreen
 import com.example.movie.screens.Settings
 import com.example.movie.screens.SurveyDetailScreen
 import com.example.movie.screens.UserChatScreen
-import com.example.movie.screens.sampleUser
 
 @Composable
 fun MainScreen(
@@ -98,6 +98,12 @@ fun MainScreen(
 
             }
 
+            composable(Screens.OfflineSavedMoviesScreen.route){
+                OfflineSavedMovieScreen(
+                    mainNavController
+                )
+            }
+
 
 
             composable(Screens.SurveyDetailScreen.route){
@@ -109,13 +115,13 @@ fun MainScreen(
             composable(
                 route = MovieDetailScreen.route,
                 arguments = listOf(
-                    navArgument("id") {
+                    navArgument("movie_id") {
                         type = NavType.StringType
                     }
                 )
             ) { backStackEntry ->
 
-                val id = backStackEntry.arguments?.getString("id")
+                val id = backStackEntry.arguments?.getString("movie_id")
 
                 MovieDetailScreen(
                     mainNavController = mainNavController,
@@ -146,7 +152,7 @@ fun MainScreen(
 
             composable(Screens.ProfileScreen.route){
                 ProfileScreen(
-                    user = sampleUser,
+
                     onSettingsClick = { mainNavController.navigate("settings")},
                     mainNavController
                 )

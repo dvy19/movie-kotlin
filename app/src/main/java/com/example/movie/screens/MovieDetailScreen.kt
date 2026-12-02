@@ -1,5 +1,6 @@
 package com.example.movie.screens
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -58,7 +59,9 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.movie.movie.Genre
 import com.example.movie.movie.MovieDetailState
+import com.example.movie.movie.MovieDetails
 import com.example.movie.movie.MovieVM
 import com.example.movie.movie.PopularMovie
 import com.example.movie.room.CacheRepo
@@ -82,21 +85,7 @@ private val MovieDarkColorScheme = darkColorScheme(
     outline = Color(0xFF3A3F4E)
 )
 
-fun mapGenreIds(ids: List<Int>): List<String> {
-    val genreMap = mapOf(
-        28 to "Action",
-        12 to "Adventure",
-        16 to "Animation",
-        35 to "Comedy",
-        80 to "Crime",
-        18 to "Drama",
-        14 to "Fantasy",
-        27 to "Horror",
-        878 to "Sci-Fi",
-        53 to "Thriller"
-    )
-    return ids.mapNotNull { genreMap[it] }
-}
+
 @Composable
 fun MovieCommunityDarkTheme(content: @Composable () -> Unit) {
     MaterialTheme(
@@ -129,13 +118,18 @@ fun MovieDetailScreen(
 
     LaunchedEffect(Unit) {
 
+        Log.d("MovieDetailScreen", "LaunchedEffect triggered")
+
         movie_id?.let{
+            Log.d("MovieDetailScreen", "movie_id: $movie_id")
             viewModel.get_movie_details(movie_id)
         }
     }
 
 
     when(val state=movieDetailState){
+
+
 
         is MovieDetailState.Success -> {
 
@@ -166,14 +160,29 @@ fun MovieDetailScreen(
         }
 
         is MovieDetailState.Error -> {
+            Text(
+                text = "Error: ${state.message}",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.error
+            )
 
         }
 
         is MovieDetailState.Loading -> {
+            Text(
+                text = "Loading...",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
 
         }
 
         is MovieDetailState.Idle -> {
+            Text(
+                text = "Idle",
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground
+            )
 
         }
 
@@ -187,7 +196,7 @@ fun MovieDetailScreen(
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MovieDetailLayout(
-    movie:PopularMovie,
+    movie: MovieDetails,
     isSavedOffline: Boolean,
     isLiked: Boolean,
     onBackClick: () -> Unit,
@@ -204,7 +213,7 @@ fun MovieDetailLayout(
 
 
     val scrollState = rememberScrollState()
-    val genres = mapGenreIds(movie.genreIds)
+    //val genres = mapGenreIds(movie.genres)
     val releaseYear = movie.releaseDate?.take(4)?.takeIf { it.length == 4 } ?: "N/A"
     val formattedRating = String.format(Locale.US, "%.1f", movie.voteAverage)
     val displayLikes = movie.voteCount + if (isLiked) 1 else 0
@@ -488,7 +497,7 @@ fun MovieDetailLayout(
             }
 
             // Genres
-            if (genres.isNotEmpty()) {
+            if (movie.genres.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(20.dp))
                 FlowRow(
                     modifier = Modifier
@@ -497,14 +506,14 @@ fun MovieDetailLayout(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    genres.forEach { genre ->
+                    movie.genres.forEach { genre ->
                         Surface(
                             shape = RoundedCornerShape(20.dp),
                             color = MaterialTheme.colorScheme.surface,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
                         ) {
                             Text(
-                                text = genre,
+                                text = genre.name,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)

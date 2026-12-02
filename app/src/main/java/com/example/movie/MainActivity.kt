@@ -58,6 +58,7 @@ sealed class Screens(val route: String){
 
     data object SurveyDetailScreen:Screens("survey_details")
 
+    data object OfflineSavedMoviesScreen:Screens("offline_saved_movies")
 
 
 

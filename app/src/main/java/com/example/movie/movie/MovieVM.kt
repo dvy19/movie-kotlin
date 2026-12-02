@@ -39,7 +39,7 @@ sealed class GetPopularMoviesState{
 sealed class MovieDetailState{
     object Idle : MovieDetailState()
     object Loading : MovieDetailState()
-    data class Success(val data: PopularMovie) : MovieDetailState()
+    data class Success(val data: MovieDetails) : MovieDetailState()
     data class Error(val message: String) : MovieDetailState()
 }
 
@@ -169,6 +169,12 @@ class MovieVM : ViewModel() {
                 val response = repo.getMovieDetails(
                     movieId = movieId
                 )
+                Log.d("MovieVM genre", "Response body: ${response.body()}")
+
+                Log.d("MovieVM genre", "Response isSuccessful: ${response.isSuccessful}")
+                Log.d("MovieVM genre", "Response code: ${response.code()}")
+                Log.d("MovieVM genre", "Response message: ${response.message()}")
+
                 if (response.isSuccessful && response.body()!=null) {
                     _movieDetailState.value= MovieDetailState.Success(response.body()!!)
                 } else {
@@ -176,6 +182,9 @@ class MovieVM : ViewModel() {
 
                 }
                 } catch (e: Exception) {
+                    Log.d("MovieVM genre", "Exception: ${e.message}")
+
+
                 _movieDetailState.value = MovieDetailState.Error(e.message ?: "An error occurred")
             }
         }

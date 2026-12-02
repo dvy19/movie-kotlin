@@ -1,5 +1,6 @@
 package com.example.movie.components
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,7 +35,9 @@ fun MovieVerticalList(
     ) {
         for (movie in movies) {
             MovieCard(
-                onCardClick = {mainNavController.navigate("movie_detail/${movie.id}")},
+                onCardClick = {
+                    Log.d("MovieVerticalList", "Clicked movie: ${movie.id}")
+                    mainNavController.navigate("movie_detail/${movie.id}")},
                 movie = movie)
         }
     }

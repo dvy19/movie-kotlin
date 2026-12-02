@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -189,7 +190,7 @@ fun HomeScreen(
                 NavigationDrawerItem(
                     label = {
                         Text(
-                            "Saved Facts",
+                            "Saved Movies",
                             color = Color.Black
                         )
                     },
@@ -204,7 +205,7 @@ fun HomeScreen(
                         selectedIconColor = Color.Black
                     ),
                     onClick = {
-                        //mainNavController.navigate(Screens.SavedFactsScreen.route)
+                        mainNavController.navigate(Screens.OfflineSavedMoviesScreen.route)
                     },
                     modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
                 )
@@ -315,6 +316,8 @@ fun HomeScreen(
         }
     ) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+
             topBar = {
                 TopAppBar(
                     modifier = Modifier.heightIn(min = 56.dp),
@@ -361,7 +364,7 @@ fun HomeScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.background)
                     .padding(innerPadding)
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -569,6 +572,12 @@ fun CountryPreferenceButtonRow(
             )
         }
     }
+}
+
+@Preview
+@Composable
+fun HomeScreenPreview() {
+    HomeScreen(mainNavController = NavController(LocalContext.current)) {}
 }
 
 
