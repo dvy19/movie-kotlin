@@ -142,6 +142,7 @@ data class MovieFilterState(
 
 @Composable
 fun MovieGridScreen(
+    genre_id:String?,
     mainNavController: NavController,
     currentFilter: MovieFilterState,
     onApplyFilters: (MovieFilterState) -> Unit,
@@ -158,10 +159,24 @@ fun MovieGridScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    LaunchedEffect(Unit) {
-        vm.get_popular_movies(
-            page = 1,
-        )
+
+
+    if(genre_id!=null){
+
+        LaunchedEffect(Unit) {
+            vm.get_movies_by_genre(
+                page = 1,
+                genre_id = genre_id
+            )
+        }
+
+    }
+    else{
+        LaunchedEffect(Unit) {
+            vm.get_popular_movies(
+                page = 1,
+            )
+        }
     }
 
     val onQueryChange: (String) -> Unit = { newQuery ->

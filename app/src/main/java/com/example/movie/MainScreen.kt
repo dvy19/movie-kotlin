@@ -78,13 +78,23 @@ fun MainScreen(
                 )
             }
 
-            composable(Screens.MovieGridScreen.route) {
+            composable(
+                route = "movie_grid_screen/{genre_id}",
+                arguments = listOf(
+                    navArgument("genre_id") {
+                        type = NavType.StringType
+                    }
+                )
+            ) { backStackEntry ->
+
+                val id = backStackEntry.arguments?.getString("genre_id")
+
                 MovieGridScreen(
-                    mainNavController,
-                    modifier = Modifier,
+                    genre_id = id,
+                    mainNavController = mainNavController,
                     currentFilter = MovieFilterState(),
-                    onApplyFilters = { },
-                    onResetFilters = { }
+                    onApplyFilters = {},
+                    onResetFilters = {}
 
                 )
             }

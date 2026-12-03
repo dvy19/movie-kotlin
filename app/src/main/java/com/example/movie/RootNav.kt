@@ -8,6 +8,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.movie.auth.ForgotPasswordScreen
+import com.example.movie.auth.ForgotPasswordUiState
 import com.example.movie.auth.Login
 import com.example.movie.auth.Register
 import com.example.movie.auth.SplashScreen
@@ -45,6 +47,22 @@ fun RootNav(innerPadding: PaddingValues) {
             )
         }
 
+        composable("forgot_password"){
+            ForgotPasswordScreen(
+
+                rootNavController,
+                email = "",
+                onEmailChange = {},
+                otp = "",
+                onOtpChange = {},
+                uiState = ForgotPasswordUiState.Idle,
+                onSendOtpClick = {},
+                onVerifyOtpClick = {},
+                onResendOtpClick = {},
+                onBackToLoginClick = {},
+                onOtpVerifiedNavigate = {}
+                )
+        }
 
         composable(Screens.UserDetailScreen.route){
             UserDetailScreen(rootNavController)

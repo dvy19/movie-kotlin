@@ -14,7 +14,7 @@ class MovieRepo {
     }
 
     suspend fun getMoviesByGenre(
-        genreId: Int,
+        genreId: String,
         page: Int = 1,
         query: String = ""
     ): Result<MovieByGenreResponse> {

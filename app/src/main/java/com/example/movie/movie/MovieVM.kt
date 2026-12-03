@@ -72,7 +72,7 @@ class MovieVM : ViewModel() {
 
 
     fun get_movies_by_genre(
-        genreId: Int,
+        genreId: String,
         page: Int = 1,
         query: String = ""
     ){
