@@ -1,10 +1,13 @@
 package com.example.movie.movie
 
 import com.example.movie.ApiClient
+import com.example.movie.auth.SessionManager
 import org.intellij.lang.annotations.Language
 import retrofit2.Response
 
-class MovieRepo {
+class MovieRepo(
+    private val sessionManager: SessionManager
+) {
 
     val api= ApiClient.movieAPI
 
@@ -29,6 +32,8 @@ class MovieRepo {
             Result.failure(e)
         }
     }
+
+
 
     suspend fun getPopularMovies(
         page: Int = 1
@@ -83,6 +88,17 @@ class MovieRepo {
             releaseDateGte = releaseDateGte,
             releaseDateLte = releaseDateLte
         )
+
+    }
+
+    suspend fun recentSearched(): Response<RecentSearch>{
+
+        return api.recentSearches(
+            token="Bearer ${sessionManager.getAccessToken()}"
+        )
+
+
+
 
     }
 

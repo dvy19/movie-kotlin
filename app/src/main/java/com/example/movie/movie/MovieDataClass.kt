@@ -297,3 +297,8 @@ data class SpokenLanguage(
     val iso6391: String,
     val name: String
 )
+
+
+data class RecentSearch(
+    var recent_searches:List<String>
+)

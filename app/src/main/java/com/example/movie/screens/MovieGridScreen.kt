@@ -55,79 +55,14 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.movie.auth.SessionManager
+import com.example.movie.components.RecentSearchesSection
 import com.example.movie.movie.GetPopularMoviesState
+import com.example.movie.movie.MovieRepo
+import com.example.movie.movie.MovieVMFac
 import com.example.movie.movie.PopularMovie
+import com.example.movie.movie.RecentSearchState
 
-val sampleGridMovies = listOf(
-    Movie(
-        adult = false,
-        backdropPath = "/9FE5eD92WfVCiivM9Pq9GVSrlWk.jpg",
-        genreIds = listOf(28, 53, 80),
-        id = 155,
-        title = "The Dark Knight",
-        originalLanguage = "en",
-        originalTitle = "The Dark Knight",
-        overview = "Batman raises the stakes in his war on crime. With the help of Lt. Jim Gordon and District Attorney Harvey Dent, Batman sets out to dismantle the remaining criminal organizations that plague the streets.",
-        popularity = 4135.68,
-        posterPath = "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
-        releaseDate = "2008-07-16",
-        //softcore = false,
-        video = false,
-        voteAverage = 8.5,
-        voteCount = 37141
-    ),
-    Movie(
-        adult = false,
-        backdropPath = "/sl5NJ1vtyhP9Vr88bB4blULsJYp.jpg",
-        genreIds = listOf(16, 12, 14),
-        id = 791523,
-        title = "Wildwood",
-        originalLanguage = "en",
-        originalTitle = "Wildwood",
-        overview = "Prue McKeel and her best friend Curtis are drawn into a hidden, magical forest on the outskirts of Portland after her infant brother Mac is abducted by a murder of crows.",
-        popularity = 1250.45,
-        posterPath = "/jN1B3J4lWk9vVqY.jpg",
-        releaseDate = "2025-10-08",
-        //softcore = false,
-        video = false,
-        voteAverage = 7.9,
-        voteCount = 1420
-    ),
-    Movie(
-        adult = true,
-        backdropPath = "/zO1p3v9qX67A2aM7N5u99.jpg",
-        genreIds = listOf(18, 53),
-        id = 49013,
-        title = "Nymphomaniac: Vol. I",
-        originalLanguage = "en",
-        originalTitle = "Nymphomaniac: Vol. I",
-        overview = "A self-diagnosed nymphomaniac recounts her erotic experiences to the man who saved her after a beating.",
-        popularity = 890.12,
-        posterPath = "/8bF7y.jpg",
-        releaseDate = "2013-12-25",
-        //softcore = false,
-        video = false,
-        voteAverage = 6.9,
-        voteCount = 3105
-    ),
-    Movie(
-        adult = false,
-        backdropPath = "/hZkgoQY85KGdfW28qW2vjf.jpg",
-        genreIds = listOf(28, 12, 878),
-        id = 27205,
-        title = "Inception",
-        originalLanguage = "en",
-        originalTitle = "Inception",
-        overview = "Cobb, a skilled thief who steals corporate secrets through the use of dream-sharing technology, is given the inverse task of planting an idea into the mind of a C.E.O.",
-        popularity = 3420.50,
-        posterPath = "/edv5CZvWj09upOsy2Y6IwDhK8bt.jpg",
-        releaseDate = "2010-07-15",
-        //softcore = false,
-        video = false,
-        voteAverage = 8.4,
-        voteCount = 34500
-    )
-)
 
 data class FilterOption(
     val label: String,
@@ -153,7 +88,11 @@ fun MovieGridScreen(
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var submittedQuery by rememberSaveable { mutableStateOf("") }
 
-    val vm: MovieVM = viewModel()
+    val vm: MovieVM = viewModel(
+
+        factory = MovieVMFac(MovieRepo(SessionManager(mainNavController.context)))
+    )
+
     val moviesState by vm.popularMoviesState.collectAsStateWithLifecycle()
 
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -161,23 +100,26 @@ fun MovieGridScreen(
 
 
 
-    if(genre_id!=null){
+    if (genre_id != null) {
 
         LaunchedEffect(Unit) {
             vm.get_movies_by_genre(
                 page = 1,
-                genre_id = genre_id
+                genreId = genre_id
             )
         }
 
-    }
-    else{
+    } else {
         LaunchedEffect(Unit) {
             vm.get_popular_movies(
                 page = 1,
             )
+
+            vm.get_recent_searches()
         }
     }
+
+    val recentSearchesState by vm.recentSearchState.collectAsStateWithLifecycle()
 
     val onQueryChange: (String) -> Unit = { newQuery ->
         searchQuery = newQuery
@@ -196,7 +138,6 @@ fun MovieGridScreen(
             focusManager.clearFocus()
         }
     }
-
 
 
     val languages = remember {
@@ -399,8 +340,6 @@ fun MovieGridScreen(
         // Pass `innerPadding` (e.g. Modifier.padding(innerPadding)) to your content container
 
 
-
-
         Spacer(modifier = Modifier.height(20.dp))
 
         LazyVerticalGrid(
@@ -413,142 +352,198 @@ fun MovieGridScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
 
-            when (val state = moviesState) {
-
-                is GetPopularMoviesState.Error -> {
-                    item{
+            when (val state = recentSearchesState) {
+                is RecentSearchState.Error -> {
+                    item {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
-                        ) {
+                        )
+                        {
                             Text("Error: ${state.message}")
                         }
                     }
                 }
 
-                is GetPopularMoviesState.Loading -> {
-                    item{
+                is RecentSearchState.Loading -> {
+                    item {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
-                        ) {
+                        )
+                        {
                             CircularProgressIndicator()
                         }
                     }
                 }
 
-                is GetPopularMoviesState.Empty -> {
-                    item{
+                is RecentSearchState.Empty -> {
+                    item {
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
-                        ) {
+                        )
+                        {
                             Text(
-                                if (submittedQuery.isBlank()) "No movies to display"
-                                else "No results found for \"$submittedQuery\""
+                                "No movies to display"
+
                             )
                         }
                     }
                 }
 
-                is GetPopularMoviesState.Success -> {
-                    val movies = state.data.results
-                    // Render popular movies when submittedQuery.isBlank(),
-                    // or matching search result card(s) when searching
+                is RecentSearchState.Success -> {
+                    val movies = state.data
 
-                    items(movies, key = { it.id }) { movie ->
-                        MovieGridCard(
-                            onItemClick = {
-                                mainNavController.navigate("movie_detail/${movie.id}")
-                            },
-                            movie = movie)
-                    }
-                }
-            }
-
-        }
-    }
-}
-
-@Composable
-fun MovieGridCard(
-    onItemClick: (Movie) -> Unit = {},
-    movie: PopularMovie
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(220.dp), // Compact height optimized for a 2-column grid
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E24)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // 1. Backdrop Image Header
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(110.dp)
-            ) {
-                AsyncImage(
-                    model = "https://image.tmdb.org/t/p/w500${movie.backdropPath}",
-                    contentDescription = movie.title,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize()
-                )
-
-                // Adult 18+ Badge (Only shows if adult = true)
-                if (movie.adult) {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp),
-                        shape = RoundedCornerShape(4.dp),
-                        color = Color.Red.copy(alpha = 0.85f)
-                    ) {
-                        Text(
-                            text = "18+",
-                            color = Color.White,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    item {
+                        RecentSearchesSection(
+                            recentSearches = movies,
                         )
                     }
+
+
                 }
             }
 
-            // 2. Details Section (Title & Popularity)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(10.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                // Title (limited to 2 lines to prevent layout distortion)
-                Text(
-                    text = movie.title,
-                    color = Color.White,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
+                when (val state = moviesState) {
 
-                Spacer(modifier = Modifier.height(6.dp))
+                    is GetPopularMoviesState.Error -> {
+                        item {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text("Error: ${state.message}")
+                            }
+                        }
+                    }
 
-                // Popularity Metric
-                Text(
-                    text = "🔥 ${String.format("%.1f", movie.popularity)}",
-                    color = Color(0xFFFFC107), // Gold/Amber accent
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
-                )
+                    is GetPopularMoviesState.Loading -> {
+                        item {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator()
+                            }
+                        }
+                    }
+
+                    is GetPopularMoviesState.Empty -> {
+                        item {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    if (submittedQuery.isBlank()) "No movies to display"
+                                    else "No results found for \"$submittedQuery\""
+                                )
+                            }
+                        }
+                    }
+
+
+                    is GetPopularMoviesState.Success -> {
+                        val movies = state.data.results
+                        // Render popular movies when submittedQuery.isBlank(),
+                        // or matching search result card(s) when searching
+
+                        items(movies, key = { it.id }) { movie ->
+                            MovieGridCard(
+                                onItemClick = {
+                                    mainNavController.navigate("movie_detail/${movie.id}")
+                                },
+                                movie = movie
+                            )
+                        }
+                    }
+                }
+
             }
         }
     }
-}
+
+    @Composable
+    fun MovieGridCard(
+        onItemClick: (Movie) -> Unit = {},
+        movie: PopularMovie
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp), // Compact height optimized for a 2-column grid
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1E24)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                // 1. Backdrop Image Header
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(110.dp)
+                ) {
+                    AsyncImage(
+                        model = "https://image.tmdb.org/t/p/w500${movie.backdropPath}",
+                        contentDescription = movie.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.matchParentSize()
+                    )
+
+                    // Adult 18+ Badge (Only shows if adult = true)
+                    if (movie.adult) {
+                        Surface(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(8.dp),
+                            shape = RoundedCornerShape(4.dp),
+                            color = Color.Red.copy(alpha = 0.85f)
+                        ) {
+                            Text(
+                                text = "18+",
+                                color = Color.White,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+
+                // 2. Details Section (Title & Popularity)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(10.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    // Title (limited to 2 lines to prevent layout distortion)
+                    Text(
+                        text = movie.title,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    // Popularity Metric
+                    Text(
+                        text = "🔥 ${String.format("%.1f", movie.popularity)}",
+                        color = Color(0xFFFFC107), // Gold/Amber accent
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+            }
+        }
+    }
+
 
 @Composable
 private fun FilterDropdown(

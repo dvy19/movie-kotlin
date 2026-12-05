@@ -14,6 +14,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 
+sealed class RecentSearchState{
+    data class Success(val data: RecentSearch): RecentSearchState()
+    data class Error(val message: String): RecentSearchState()
+    object Loading: RecentSearchState()
+    object Empty: RecentSearchState()
+}
+
 sealed class GetGenreState{
     data class Success(val data: MovieGenreResponse): GetGenreState()
     data class Error(val message: String): GetGenreState()
@@ -44,9 +51,12 @@ sealed class MovieDetailState{
 }
 
 
-class MovieVM : ViewModel() {
+class MovieVM(
+    private val repo: MovieRepo
+) : ViewModel() {
 
-    private val repo = MovieRepo()
+
+
 
     private val _genreState = MutableStateFlow<GetGenreState>(GetGenreState.Empty)
     val genreState: StateFlow<GetGenreState> = _genreState.asStateFlow()
@@ -60,15 +70,8 @@ class MovieVM : ViewModel() {
     private val _movieDetailState = MutableStateFlow<MovieDetailState>(MovieDetailState.Idle)
     val movieDetailState: StateFlow<MovieDetailState> = _movieDetailState.asStateFlow()
 
-
-
-
-
-
-
-
-
-
+    private val _recentSearchState = MutableStateFlow<RecentSearchState>(RecentSearchState.Empty)
+    val recentSearchState: StateFlow<RecentSearchState> = _recentSearchState.asStateFlow()
 
 
     fun get_movies_by_genre(
@@ -265,6 +268,30 @@ class MovieVM : ViewModel() {
             }
         }
     }
+
+    fun get_recent_searches() {
+        _recentSearchState.value = RecentSearchState.Loading
+        viewModelScope.launch {
+            try {
+                val response = repo.recentSearched()
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _recentSearchState.value = RecentSearchState.Success(it)
+
+
+                    } ?: throw Exception("Response body is null")
+                } else {
+                    throw Exception("Failed to fetch data")
+                }
+            } catch (e: Exception) {
+                _recentSearchState.value = RecentSearchState.Error(e.message ?: "An error occurred")
+            }
+
+        }
+    }
+
+
+
 
 
 
