@@ -64,6 +64,24 @@ fun Login(
 
     val isLoading = registerState is RegisterState.Loading
 
+    when(val state=registerState){
+        is RegisterState.Success -> {
+            rootNavController.navigate("main")
+        }
+        is RegisterState.Error -> {
+
+        }
+
+        is RegisterState.Idle -> {
+
+        }
+
+        is RegisterState.Loading -> {
+
+        }
+
+
+    }
 
 
 

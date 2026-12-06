@@ -1,5 +1,6 @@
 package com.example.movie.screens
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -35,6 +36,7 @@ import com.example.movie.movie.Movie
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
@@ -100,23 +102,14 @@ fun MovieGridScreen(
 
 
 
-    if (genre_id != null) {
+    LaunchedEffect(Unit) {
 
-        LaunchedEffect(Unit) {
-            vm.get_movies_by_genre(
-                page = 1,
-                genreId = genre_id
-            )
-        }
-
-    } else {
-        LaunchedEffect(Unit) {
             vm.get_popular_movies(
-                page = 1,
+                page = 1
             )
 
             vm.get_recent_searches()
-        }
+
     }
 
     val recentSearchesState by vm.recentSearchState.collectAsStateWithLifecycle()
@@ -340,6 +333,7 @@ fun MovieGridScreen(
         // Pass `innerPadding` (e.g. Modifier.padding(innerPadding)) to your content container
 
 
+
         Spacer(modifier = Modifier.height(20.dp))
 
         LazyVerticalGrid(
@@ -354,7 +348,7 @@ fun MovieGridScreen(
 
             when (val state = recentSearchesState) {
                 is RecentSearchState.Error -> {
-                    item {
+                    item{
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -364,9 +358,8 @@ fun MovieGridScreen(
                         }
                     }
                 }
-
                 is RecentSearchState.Loading -> {
-                    item {
+                    item{
                         Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -377,33 +370,41 @@ fun MovieGridScreen(
                     }
                 }
 
-                is RecentSearchState.Empty -> {
-                    item {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        )
-                        {
-                            Text(
-                                "No movies to display"
 
-                            )
-                        }
+                is RecentSearchState.Empty -> {
+                   item {
+                       Box(
+                           modifier = Modifier.fillMaxSize(),
+                           contentAlignment = Alignment.Center
+                       )
+                       {
+                           Text(
+                               "No Recent Search"
+
+                           )
+                       }
+
                     }
                 }
 
+
                 is RecentSearchState.Success -> {
                     val movies = state.data
+                    Log.d("MovieGridScreen", "Recent searches: $movies")
 
-                    item {
+                    item(
+                        span = { GridItemSpan(maxLineSpan) }
+                    ) {
                         RecentSearchesSection(
-                            recentSearches = movies,
+                            recentSearches = movies
                         )
                     }
+
 
 
                 }
             }
+
 
                 when (val state = moviesState) {
 

@@ -59,10 +59,13 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.example.movie.auth.SessionManager
 import com.example.movie.movie.Genre
 import com.example.movie.movie.MovieDetailState
 import com.example.movie.movie.MovieDetails
+import com.example.movie.movie.MovieRepo
 import com.example.movie.movie.MovieVM
+import com.example.movie.movie.MovieVMFac
 import com.example.movie.movie.PopularMovie
 import com.example.movie.room.CacheRepo
 import com.example.movie.room.CacheViewModel
@@ -102,7 +105,11 @@ fun MovieDetailScreen(
     movie_id:String?
 ){
 
-    val viewModel: MovieVM=viewModel()
+    val viewModel: MovieVM = viewModel(
+
+        factory = MovieVMFac(MovieRepo(SessionManager(mainNavController.context)))
+    )
+
     val movieDetailState by viewModel.movieDetailState.collectAsState()
 
     val context = LocalContext.current

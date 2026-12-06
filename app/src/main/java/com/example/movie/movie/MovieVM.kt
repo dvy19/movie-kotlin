@@ -88,18 +88,28 @@ class MovieVM(
                     query = query
                 )
 
-                if (response.isSuccess) {
-                    response.getOrNull()?.let {
+                Log.d("movie by genre", "Response body: ${response.body()}")
+
+                Log.d("movie by genre", "Response isSuccessful: ${response.isSuccessful}")
+                Log.d("movie by genre", "Response code: ${response.code()}")
+                Log.d("movie by genre", "Response message: ${response.message()}")
+
+                if (response.isSuccessful) {
+                    response.body()?.let {
                         _moviesByGenreState.value = GetMoviesByGenreState.Success(it)
 
-
-                    } ?: throw Exception("Response body is null")
+                    }
+                        ?: throw Exception("Response body is null")
                 } else {
                     throw Exception("Failed to fetch data")
                 }
                 } catch (e: Exception) {
-                _moviesByGenreState.value = GetMoviesByGenreState.Error(e.message ?: "An error occurred")
+
+                    _moviesByGenreState.value = GetMoviesByGenreState.Error(e.message ?: "An error occurred")
             }
+
+
+
         }
     }
 
@@ -112,10 +122,10 @@ class MovieVM(
             try {
                 val response = repo.getGenre()
 
-                Log.d("MovieVM genre", "Response body: ${response.body()}")
-                Log.d("MovieVM genre", "Response isSuccessful: ${response.isSuccessful}")
-                Log.d("MovieVM genre", "Response code: ${response.code()}")
-                Log.d("MovieVM genre", "Response message: ${response.message()}")
+                //Log.d("MovieVM genre", "Response body: ${response.body()}")
+                //Log.d("MovieVM genre", "Response isSuccessful: ${response.isSuccessful}")
+                //Log.d("MovieVM genre", "Response code: ${response.code()}")
+                //Log.d("MovieVM genre", "Response message: ${response.message()}")
 
 
                 if (response.isSuccessful) {
@@ -146,6 +156,11 @@ class MovieVM(
                 val response = repo.getPopularMovies(
                     page = page
                 )
+                Log.d("Poplar movies", "Response body: ${response.body()}")
+                Log.d("Poplar movies", "Response isSuccessful: ${response.isSuccessful}")
+                Log.d("Poplar movies", "Response code: ${response.code()}")
+                Log.d("Poplar movies", "Response message: ${response.message()}")
+
                 if (response.isSuccessful && response.body()!=null) {
 
                     _popularMoviesState.value= GetPopularMoviesState.Success(response.body()!!)
@@ -206,10 +221,13 @@ class MovieVM(
                     page = page
                 )
 
+                /*
                 Log.d("MovieVM genre", "Response body: ${response.body()}")
                 Log.d("MovieVM genre", "Response isSuccessful: ${response.isSuccessful}")
                 Log.d("MovieVM genre", "Response code: ${response.code()}")
                 Log.d("MovieVM genre", "Response message: ${response.message()}")
+
+                 */
 
                 if (response.isSuccessful) {
                     response.body()?.let {
@@ -274,6 +292,12 @@ class MovieVM(
         viewModelScope.launch {
             try {
                 val response = repo.recentSearched()
+
+                Log.d("MovieVM recent search", "Response body: ${response.body()}")
+                Log.d("MovieVM recent search", "Response isSuccessful: ${response.isSuccessful}")
+                Log.d("MovieVM recent search", "Response code: ${response.code()}")
+                Log.d("MovieVM recent search", "Response message: ${response.message()}")
+
                 if (response.isSuccessful) {
                     response.body()?.let {
                         _recentSearchState.value = RecentSearchState.Success(it)

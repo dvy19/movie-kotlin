@@ -20,17 +20,15 @@ class MovieRepo(
         genreId: String,
         page: Int = 1,
         query: String = ""
-    ): Result<MovieByGenreResponse> {
-        return try {
-            val response = api.getMoviesByGenre(
-                genreId = genreId,
-                page = page,
-                query = query
-            )
-            Result.success(response)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
+    ): Response<MovieByGenreResponse> {
+
+        return api.getMoviesByGenre(
+            genreId = genreId,
+            page = page,
+            query = query
+        )
+
+
     }
 
 

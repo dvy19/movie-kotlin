@@ -69,7 +69,9 @@ import com.example.movie.components.RecentSurveyCard
 import com.example.movie.movie.GetGenreState
 import com.example.movie.movie.GetPopularMoviesState
 import com.example.movie.movie.Movie
+import com.example.movie.movie.MovieRepo
 import com.example.movie.movie.MovieVM
+import com.example.movie.movie.MovieVMFac
 import com.example.movie.movie.PopularMovie
 import com.example.movie.room.CacheRepo
 import com.example.movie.room.CacheViewModel
@@ -95,7 +97,10 @@ fun HomeScreen(
         initialValue = DrawerValue.Closed
     )
 
-    val viewModel: MovieVM = viewModel()
+    val viewModel: MovieVM = viewModel(
+
+        factory = MovieVMFac(MovieRepo(SessionManager(mainNavController.context)))
+    )
 
     val getGenreState by viewModel.genreState.collectAsState()
 
@@ -351,15 +356,7 @@ fun HomeScreen(
                     }
                 )
             },
-            floatingActionButton = {
-                FloatingActionButton(onClick = {
-                }) {
-                    Icon(
-                        imageVector = Icons.Default.Cases,
-                        contentDescription = "Add"
-                    )
-                }
-            }
+
         ) { innerPadding ->
             LazyColumn(
                 modifier = Modifier
@@ -424,6 +421,7 @@ fun HomeScreen(
 
 
                             GenreHorizontalList(
+                                mainNavController,
                                 genres = genres,
 
                                 onGenreClick = {

@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.movie.movie.MovieGenre
 import com.example.movie.movie.MovieGenreResponse
@@ -30,6 +31,7 @@ import com.example.movie.movie.MovieGenreResponse
 
 @Composable
 fun GenreHorizontalList(
+    mainNavController: NavController,
     genres: MovieGenreResponse,
     onGenreClick: (MovieGenreResponse) -> Unit,
     modifier: Modifier = Modifier
@@ -43,7 +45,7 @@ fun GenreHorizontalList(
         items(genres.genres.take(6) , key = { it.id }) { genre ->
             GenreCard(
                 genre = genre,
-                onClick = { }
+                onClick = { mainNavController.navigate("movie_grid_screen/${genre.id}") }
             )
         }
 

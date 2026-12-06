@@ -17,7 +17,7 @@ interface MovieApiInterface{
         @Path("genre_id") genreId: String,
         @Query("page") page: Int= 1,
         @Query("query") query: String = ""
-    ): MovieByGenreResponse
+    ): Response<MovieByGenreResponse>
 
     @GET("movies/popular/")
     suspend fun getPopularMovies(
