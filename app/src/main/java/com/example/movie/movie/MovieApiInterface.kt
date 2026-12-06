@@ -12,7 +12,7 @@ interface MovieApiInterface{
     @GET("movies/get-genre/")
     suspend fun getGenre(): Response<MovieGenreResponse>
 
-    @GET("movies/genres/<int:genre_id>/movies/")
+    @GET("movies/genres/{genre_id}/movies/")
     suspend fun getMoviesByGenre(
         @Path("genre_id") genreId: String,
         @Query("page") page: Int= 1,

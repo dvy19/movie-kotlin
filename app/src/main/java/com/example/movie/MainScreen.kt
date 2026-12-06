@@ -23,6 +23,7 @@ import com.example.movie.screens.MovieDetailScreen
 import com.example.movie.screens.MovieFeedScreen
 import com.example.movie.screens.MovieFilterState
 import com.example.movie.screens.MovieGridScreen
+import com.example.movie.screens.MoviesByGenre
 import com.example.movie.screens.OfflineSavedMovieScreen
 import com.example.movie.screens.ProfileScreen
 import com.example.movie.screens.Settings
@@ -78,8 +79,19 @@ fun MainScreen(
                 )
             }
 
+            composable(Screens.MovieGridScreen.route){
+                MovieGridScreen(
+
+                    mainNavController = mainNavController,
+                    currentFilter = MovieFilterState(),
+                    onApplyFilters = {},
+                    onResetFilters = {}
+                )
+            }
+
+
             composable(
-                route = "movie_grid_screen/{genre_id}",
+                route = "movies_by_genre/{genre_id}",
                 arguments = listOf(
                     navArgument("genre_id") {
                         type = NavType.StringType
@@ -89,7 +101,7 @@ fun MainScreen(
 
                 val id = backStackEntry.arguments?.getString("genre_id")
 
-                MovieGridScreen(
+                MoviesByGenre(
                     genre_id = id,
                     mainNavController = mainNavController,
                     currentFilter = MovieFilterState(),

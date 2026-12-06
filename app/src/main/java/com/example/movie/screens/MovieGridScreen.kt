@@ -66,10 +66,6 @@ import com.example.movie.movie.PopularMovie
 import com.example.movie.movie.RecentSearchState
 
 
-data class FilterOption(
-    val label: String,
-    val code: String?
-)
 
 data class MovieFilterState(
     val language: FilterOption = FilterOption("All", null),
@@ -79,7 +75,7 @@ data class MovieFilterState(
 
 @Composable
 fun MovieGridScreen(
-    genre_id:String?,
+
     mainNavController: NavController,
     currentFilter: MovieFilterState,
     onApplyFilters: (MovieFilterState) -> Unit,
@@ -464,6 +460,7 @@ fun MovieGridScreen(
             }
         }
     }
+
 
     @Composable
     fun MovieGridCard(

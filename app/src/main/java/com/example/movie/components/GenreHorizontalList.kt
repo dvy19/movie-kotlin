@@ -45,7 +45,7 @@ fun GenreHorizontalList(
         items(genres.genres.take(6) , key = { it.id }) { genre ->
             GenreCard(
                 genre = genre,
-                onClick = { mainNavController.navigate("movie_grid_screen/${genre.id}") }
+                onClick = { mainNavController.navigate("movies_by_genre/${genre.id}") }
             )
         }
 

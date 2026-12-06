@@ -104,7 +104,7 @@ data class MovieByGenreResponse(
     val totalPages: Int,
     @SerializedName("total_results")
     val totalResults: Int,
-    val results: List<MovieDetails>
+    val results: List<PopularMovie>
 )
 
 data class Movie(

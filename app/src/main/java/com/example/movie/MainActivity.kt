@@ -42,7 +42,9 @@ sealed class Screens(val route: String){
 
     data object UserDetailScreen: Screens("user_detail")
 
-    data object MovieGridScreen:Screens("movie_grid_screen/{genre_id}")
+    data object MovieGridScreen:Screens("movie_grid_screen")
+
+    data object MoviesByGenre:Screens("movies_by_genre/{genre_id}")
 
     data object MovieDetailScreen:Screens("movie_detail/{movie_id}")
 
