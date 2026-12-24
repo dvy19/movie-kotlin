@@ -88,3 +88,31 @@ data class User(
 data class DeleteAccountRes(
     var message:String
 )
+
+data class SendEmail(
+    var email:String
+)
+
+data class OtpRes(
+    var message:String
+)
+
+data class SendOtpReq(
+    var otp:String,
+    var email:String
+)
+
+data class OtpVerifyRes(
+    var message:String
+
+)
+
+data class NewPasswordReq(
+    var email:String,
+    var new_password:String,
+    var confirm_password:String
+)
+
+data class NewPassRes(
+    var message:String
+)

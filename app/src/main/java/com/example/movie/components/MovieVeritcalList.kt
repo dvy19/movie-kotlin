@@ -46,7 +46,8 @@ fun MovieVerticalList(
 @Composable
 fun MovieCard(
     onCardClick : () -> Unit = {},
-    movie: PopularMovie) {
+    movie: PopularMovie
+) {
     Card(
         onClick = onCardClick,
         modifier = Modifier.fillMaxWidth(),

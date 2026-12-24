@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 object ApiClient {
 
-    private const val BASE_URL = "https://movie-app-backend-zvyr.onrender.com/api/"
+    private const val BASE_URL = "https://movie-app-backend-nleu.onrender.com/api/"
 
     private val retrofit: Retrofit by lazy {
         Retrofit.Builder()

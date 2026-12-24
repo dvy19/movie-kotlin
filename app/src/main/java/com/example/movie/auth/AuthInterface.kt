@@ -59,6 +59,24 @@ interface AuthInterface{
         @Header("Authorization") token: String
     ):Response<User>
 
+    @POST("accounts/forgot-password/")
+    suspend fun forgotPassword(
+        @Body sendEmail: SendEmail
+    ):Response<OtpRes>
+
+    @POST("accounts/verify-reset-otp//")
+    suspend fun verifyOtp(
+        //@Header("Authorization") token: String,
+        @Body sendOtpReq: SendOtpReq
+    ):Response<OtpVerifyRes>
+
+    @POST("accounts/reset-password/")
+    suspend fun resetPassword(
+        //@Header("Authorization") token: String,
+        @Body newPasswordReq: NewPasswordReq
+    ):Response<NewPassRes>
+
+
 
 
 }

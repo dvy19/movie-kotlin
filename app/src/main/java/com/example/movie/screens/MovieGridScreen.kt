@@ -108,7 +108,15 @@ fun MovieGridScreen(
 
     }
 
+
+
     val recentSearchesState by vm.recentSearchState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(recentSearchesState) {
+        if (recentSearchesState is RecentSearchState.Success) {
+            Log.d("MovieGridScreen", "Recent searches: ${(recentSearchesState as RecentSearchState.Success).data}")
+        }
+    }
 
     val onQueryChange: (String) -> Unit = { newQuery ->
         searchQuery = newQuery
@@ -156,7 +164,7 @@ fun MovieGridScreen(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Color(0xFF121212),
-        topBar = {
+        topBar ={
             Surface(
                 color = Color(0xFF121212),
                 modifier = Modifier.fillMaxWidth()
@@ -300,7 +308,9 @@ fun MovieGridScreen(
                                         releaseYear = selectedYear,
                                         includeAdult = includeAdult
                                     )
-                                    onApplyFilters(newState)
+                                    //onApplyFilters(newState)
+
+                                    Log.d("filter" , selectedLanguage.code.toString())
 
                                     vm.get_filter_movies(
                                         page = 1,
@@ -330,6 +340,7 @@ fun MovieGridScreen(
 
 
 
+
         Spacer(modifier = Modifier.height(20.dp))
 
         LazyVerticalGrid(
@@ -344,42 +355,29 @@ fun MovieGridScreen(
 
             when (val state = recentSearchesState) {
                 is RecentSearchState.Error -> {
-                    item{
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         Box(
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxWidth(),
                             contentAlignment = Alignment.Center
-                        )
-                        {
-                            Text("Error: ${state.message}")
+                        ) {
+                            Text("No Recent Search")
                         }
                     }
                 }
                 is RecentSearchState.Loading -> {
-                    item{
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        )
-                        {
-                            CircularProgressIndicator()
-                        }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        CircularProgressIndicator()
                     }
                 }
 
-
                 is RecentSearchState.Empty -> {
-                   item {
-                       Box(
-                           modifier = Modifier.fillMaxSize(),
-                           contentAlignment = Alignment.Center
-                       )
-                       {
-                           Text(
-                               "No Recent Search"
-
-                           )
-                       }
-
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("No Recent Search")
+                        }
                     }
                 }
 

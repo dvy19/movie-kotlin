@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Message
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BottomAppBar
@@ -76,14 +77,14 @@ fun BottomNav(
                 }
 
                 BottomItem(
-                    icon = Icons.Default.Home,
+                    icon = Icons.Default.People,
                     selected = currentRoute == Screens.MovieFeedScreen.route
                 ) {
                     mainNavController.navigate(Screens.MovieFeedScreen.route)
                 }
 
                 BottomItem(
-                    icon = Icons.Default.Home,
+                    icon = Icons.Default.Person,
                     selected = currentRoute == Screens.ProfileScreen.route
                 ) {
                     mainNavController.navigate(Screens.ProfileScreen.route)

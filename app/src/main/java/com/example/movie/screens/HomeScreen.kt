@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Cases
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Message
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.movie.Screens
+import com.example.movie.auth.CineSphereDarkColors
 import com.example.movie.auth.SessionManager
 import com.example.movie.community.CommRepo
 import com.example.movie.community.CommVMFac
@@ -80,10 +82,6 @@ import com.example.movie.room.DatabaseProvider
 import com.example.movie.room.GenreEntity
 import com.example.movie.room.GetCacheGenreState
 import kotlinx.coroutines.launch
-
-
-
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -182,344 +180,371 @@ fun HomeScreen(
 
 
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        drawerContent = {
-            ModalDrawerSheet(
-                modifier = Modifier.width(240.dp),
-                drawerContainerColor = Color.White
-            ) {
-                // Header spacing (or add a DrawerHeader here)
-                Spacer(modifier = Modifier.height(16.dp))
+    MaterialTheme(colorScheme = CineSphereDarkColors) {
+        val colors = MaterialTheme.colorScheme
+        ModalNavigationDrawer(
 
-                NavigationDrawerItem(
-                    label = {
-                        Text(
-                            "Saved Movies",
-                            color = Color.Black
-                        )
-                    },
-                    selected = false,
+            drawerState = drawerState,
+            drawerContent = {
+                val colors = MaterialTheme.colorScheme
 
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = Color.White,
-                        selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
-                        unselectedTextColor = Color.Black,
-                        selectedTextColor = Color.Black,
-                        unselectedIconColor = Color.Black,
-                        selectedIconColor = Color.Black
-                    ),
-                    onClick = {
-                        mainNavController.navigate(Screens.OfflineSavedMoviesScreen.route)
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
+                ModalDrawerSheet(
+                    modifier = Modifier.width(240.dp),
+                    drawerContainerColor = Color.White
+                ) {
+                    // Header spacing (or add a DrawerHeader here)
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                "Saved Movies",
+                                color = Color.Black
+                            )
+                        },
+                        selected = false,
+
+                        colors = NavigationDrawerItemDefaults.colors(
+                            unselectedContainerColor = Color.White,
+                            selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
+                            unselectedTextColor = Color.Black,
+                            selectedTextColor = Color.Black,
+                            unselectedIconColor = Color.Black,
+                            selectedIconColor = Color.Black
+                        ),
+                        onClick = {
+                            mainNavController.navigate(Screens.OfflineSavedMoviesScreen.route)
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
 
 
-                NavigationDrawerItem(
-                    label = {
-                        Text(
-                            "My Surveys",
-                            color = Color.Black
-                        )
-                    },
-                    selected = false,
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                "My Surveys",
+                                color = Color.Black
+                            )
+                        },
+                        selected = false,
 
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = Color.White,
-                        selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
-                        unselectedTextColor = Color.Black,
-                        selectedTextColor = Color.Black,
-                        unselectedIconColor = Color.Black,
-                        selectedIconColor = Color.Black
-                    ),
-                    onClick = {
-                        // mainNavController.navigate(Screens.YourPlantsScreen.route)
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
+                        colors = NavigationDrawerItemDefaults.colors(
+                            unselectedContainerColor = Color.White,
+                            selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
+                            unselectedTextColor = Color.Black,
+                            selectedTextColor = Color.Black,
+                            unselectedIconColor = Color.Black,
+                            selectedIconColor = Color.Black
+                        ),
+                        onClick = {
+                            mainNavController.navigate("my_surveys")
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
 
-                NavigationDrawerItem(
-                    label = {
-                        Text(
-                            "Plant Catalog",
-                            color = Color.Black
-                        )
-                    },
-                    selected = false,
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                "Plant Catalog",
+                                color = Color.Black
+                            )
+                        },
+                        selected = false,
 
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = Color.White,
-                        selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
-                        unselectedTextColor = Color.Black,
-                        selectedTextColor = Color.Black,
-                        unselectedIconColor = Color.Black,
-                        selectedIconColor = Color.Black
-                    ),
-                    onClick = {
-                        //mainNavController.navigate(Screens.PlantCatalogScreen.route)
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
+                        colors = NavigationDrawerItemDefaults.colors(
+                            unselectedContainerColor = Color.White,
+                            selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
+                            unselectedTextColor = Color.Black,
+                            selectedTextColor = Color.Black,
+                            unselectedIconColor = Color.Black,
+                            selectedIconColor = Color.Black
+                        ),
+                        onClick = {
+                            //mainNavController.navigate(Screens.PlantCatalogScreen.route)
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
 
-                NavigationDrawerItem(
-                    label = {
-                        Text(
-                            "Logout",
-                            color = Color.Red
-                        )
-                    },
-                    selected = false,
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                "Logout",
+                                color = Color.Red
+                            )
+                        },
+                        selected = false,
 
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = Color.White,
-                        selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
-                        unselectedTextColor = Color.Black,
-                        selectedTextColor = Color.Black,
-                        unselectedIconColor = Color.Black,
-                        selectedIconColor = Color.Black
-                    ),
+                        colors = NavigationDrawerItemDefaults.colors(
+                            unselectedContainerColor = Color.White,
+                            selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
+                            unselectedTextColor = Color.Black,
+                            selectedTextColor = Color.Black,
+                            unselectedIconColor = Color.Black,
+                            selectedIconColor = Color.Black
+                        ),
 
-                    onClick = {
-                        sessionManager.logout()
+                        onClick = {
+                            sessionManager.logout()
 
-                        mainNavController.navigate(Screens.Login.route)
+                            mainNavController.navigate(Screens.Login.route)
 
-                        Toast.makeText(context, "Logged Out", Toast.LENGTH_SHORT).show()
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
+                            Toast.makeText(context, "Logged Out", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
 
-                // Push the close button to the bottom of the drawer
-                Spacer(modifier = Modifier.weight(1f))
+                    // Push the close button to the bottom of the drawer
+                    Spacer(modifier = Modifier.weight(1f))
 
-                NavigationDrawerItem(
-                    label = {
-                        Text(
-                            "Close",
-                            color = Color.Black
-                        )
-                    },
+                    NavigationDrawerItem(
+                        label = {
+                            Text(
+                                "Close",
+                                color = Color.Black
+                            )
+                        },
 
-                    colors = NavigationDrawerItemDefaults.colors(
-                        unselectedContainerColor = Color.White,
-                        selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
-                        unselectedTextColor = Color.Black,
-                        selectedTextColor = Color.Black,
-                        unselectedIconColor = Color.Black,
-                        selectedIconColor = Color.Black
-                    ),
-                    selected = false,
-                    onClick = {
-                        scope.launch { drawerState.close() }
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                )
+                        colors = NavigationDrawerItemDefaults.colors(
+                            unselectedContainerColor = Color.White,
+                            selectedContainerColor = Color(0xFFE0E0E0), // Light gray when selected
+                            unselectedTextColor = Color.Black,
+                            selectedTextColor = Color.Black,
+                            unselectedIconColor = Color.Black,
+                            selectedIconColor = Color.Black
+                        ),
+                        selected = false,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                        },
+                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                    )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
             }
-        }
-    ) {
-        Scaffold(
-            containerColor = MaterialTheme.colorScheme.background,
-
-            topBar = {
-                TopAppBar(
-                    modifier = Modifier.heightIn(min = 56.dp),
-                    title = { Text("HomeScreen") },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = {
-                                scope.launch { drawerState.open() }
-                            }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Menu,
-                                contentDescription = "Open navigation drawer"
-                            )
-                        }
-                    },
-
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                        titleContentColor = Color.Black,
-                        navigationIconContentColor = Color.Black,
-                        actionIconContentColor = Color.Black
-                    ),
-                    actions = {
-                        IconButton(onClick = { mainNavController.navigate("all_users")}) {
-                            Icon(
-                                imageVector = Icons.Default.Message,
-                                contentDescription = "Messages"
-                            )
-                        }
-                    }
-                )
-            },
-
-        ) { innerPadding ->
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(innerPadding)
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
+        ) {
+            Scaffold(
+                containerColor = MaterialTheme.colorScheme.background,
 
 
-                when(val state=getAllSurveysState){
-                    is GetAllSurveysState.Loading -> {
-                        item{ CircularProgressIndicator() }
-                    }
 
-                    is GetAllSurveysState.Success -> {
-
-                        item{
-                            RecentSurveyCard(
-                                survey = state.data.data[0],
+                topBar = {
+                    TopAppBar(
+                        modifier = Modifier.heightIn(min = 56.dp),
+                        title = { Text("HomeScreen") },
+                        navigationIcon = {
+                            IconButton(
                                 onClick = {
-                                    mainNavController.navigate(Screens.SurveyDetailScreen.route)
-
+                                    scope.launch { drawerState.open() }
                                 }
-                            )
-                        }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Menu,
+                                    contentDescription = "Open navigation drawer"
+                                )
+                            }
+                        },
 
-                    }
-                    is GetAllSurveysState.Error -> {
-                       item { Text(text = state.message) }
-                    }
-                    else -> {
-
-                    }
-                }
-
-                item {
-                    Text("Categories", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                }
-
-                item{
-
-                    when(val state=getGenreState){
-
-                        is GetGenreState.Loading -> {
-                            CircularProgressIndicator()
-                        }
-                        is GetGenreState.Success -> {
-
-                            val genres = state.data
-
-                            val genreEntities = genres.genres.map { movieGenre ->
-                                GenreEntity(
-                                    id = movieGenre.id,
-                                    name = movieGenre.name
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = colors.surface,
+                            titleContentColor = colors.onSurface,
+                            navigationIconContentColor = colors.onSurface,
+                            actionIconContentColor = colors.onSurface
+                        ),
+                        actions = {
+                            IconButton(onClick = { mainNavController.navigate("all_users") }) {
+                                Icon(
+                                    imageVector = Icons.Default.Message,
+                                    contentDescription = "Messages"
                                 )
                             }
 
-                            // 2. Pass the converted list to your cache ViewModel
-                            cacheViewModel.insertGenres(genreEntities)
-
-
-                            GenreHorizontalList(
-                                mainNavController,
-                                genres = genres,
-
-                                onGenreClick = {
-                                    // Handle genre click here
-                                },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        is GetGenreState.Error -> {
-                            Text(text = state.message)
-                        }
-
-                        else -> {
-
-                        }
-
-
-
-                }
-                    }
-
-
-
-                item{
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        // Section Title
-                        Text(
-                            text = "Popular Movies",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-
-                        // View All Action Button
-                        TextButton(
-                            onClick = {mainNavController.navigate(Screens.MovieGridScreen.route)},
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "View All",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-
-                    CountryPreferenceButtonRow(
-                        selectedCountryCode = country,
-
-                        onApplyCountryPreference = { code ->
-                            viewModel.get_filter_movies(
-                                with_origin_country = code
-                            )
-
-                            Log.d("cc",code)
-                        },
-
-                        onResetPreference = {
-                            // Handle preference reset
+                            IconButton(
+                                onClick = {
+                                    mainNavController.navigate("movie_review")
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = "Notifications"
+                                )
+                            }
                         }
                     )
+                },
 
-                    when(val state=popularMoviesState){
-                        is GetPopularMoviesState.Loading -> {
-                            CircularProgressIndicator()
+                ) { innerPadding ->
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                        .padding(innerPadding)
+                        .padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+
+
+                    when (val state = getAllSurveysState) {
+                        is GetAllSurveysState.Loading -> {
+                            item { CircularProgressIndicator() }
                         }
 
-                        is GetPopularMoviesState.Success -> {
-                            val movies = state.data
-                            MovieVerticalList(
-                                mainNavController,
-                                movies = movies.results.take(6),
-                                modifier = Modifier.fillMaxWidth()
-                            )
+                        is GetAllSurveysState.Success -> {
+
+                            item {
+                                RecentSurveyCard(
+                                    survey = state.data.data[0],
+                                    onClick = {
+                                        mainNavController.navigate("survey_details/${state.data.data[0].id}")
+
+                                    }
+                                )
+                            }
+
                         }
-                        is GetPopularMoviesState.Error -> {
-                            Text(text = state.message)
+
+                        is GetAllSurveysState.Error -> {
+                            item { Text(text = state.message) }
                         }
+
                         else -> {
 
                         }
                     }
-                }
 
+                    item {
+                        Text(
+                            "Categories",
+                            color = Color.White,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+
+                    item {
+
+                        when (val state = getGenreState) {
+
+                            is GetGenreState.Loading -> {
+                                CircularProgressIndicator()
+                            }
+
+                            is GetGenreState.Success -> {
+
+                                val genres = state.data
+
+                                val genreEntities = genres.genres.map { movieGenre ->
+                                    GenreEntity(
+                                        id = movieGenre.id,
+                                        name = movieGenre.name
+                                    )
+                                }
+
+                                // 2. Pass the converted list to your cache ViewModel
+                                cacheViewModel.insertGenres(genreEntities)
+
+
+                                GenreHorizontalList(
+                                    mainNavController,
+                                    genres = genres,
+
+                                    onGenreClick = {
+                                        // Handle genre click here
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            is GetGenreState.Error -> {
+                                Text(text = state.message)
+                            }
+
+                            else -> {
+
+                            }
+
+
+                        }
+                    }
+
+
+
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            // Section Title
+                            Text(
+                                text = "Popular Movies",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+
+                            // View All Action Button
+                            TextButton(
+                                onClick = { mainNavController.navigate(Screens.MovieGridScreen.route) },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = "View All",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+
+                        CountryPreferenceButtonRow(
+                            selectedCountryCode = country,
+
+                            onApplyCountryPreference = { code ->
+                                viewModel.get_filter_movies(
+                                    with_origin_country = code
+                                )
+
+                                Log.d("cc", code)
+                            },
+
+                            onResetPreference = {
+                                // Handle preference reset
+                            }
+                        )
+
+                        when (val state = popularMoviesState) {
+                            is GetPopularMoviesState.Loading -> {
+                                CircularProgressIndicator()
+                            }
+
+                            is GetPopularMoviesState.Success -> {
+                                val movies = state.data
+                                MovieVerticalList(
+                                    mainNavController,
+                                    movies = movies.results.take(6),
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+
+                            is GetPopularMoviesState.Error -> {
+                                Text(text = state.message)
+                            }
+
+                            else -> {
+
+                            }
+                        }
+                    }
+
+
+                }
 
 
             }
 
 
         }
-
-
     }
 
 }

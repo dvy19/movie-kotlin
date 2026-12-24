@@ -14,7 +14,7 @@ import okhttp3.MultipartBody
 sealed class AddPostState{
     object Idle : AddPostState()
     object Loading : AddPostState()
-    data class Success(val data: PostResponse) : AddPostState()
+    data class Success(val data: CreatePostResponse) : AddPostState()
     data class Error(val message: String) : AddPostState()
 }
 
@@ -39,6 +39,13 @@ sealed class GetAllSurveysState {
     data class Error(val message: String) : GetAllSurveysState()
 }
 
+sealed class GetSingleSurveyState{
+    object Idle : GetSingleSurveyState()
+    object Loading : GetSingleSurveyState()
+    data class Success(val data: SingleSurveyResponse) : GetSingleSurveyState()
+    data class Error(val message: String) : GetSingleSurveyState()
+}
+
 
 sealed class UserSurveyResponseState{
     object Idle : UserSurveyResponseState()
@@ -50,7 +57,7 @@ sealed class UserSurveyResponseState{
 sealed class LikePostState{
     object Idle : LikePostState()
     object Loading : LikePostState()
-    data class Success(val data: Unit) : LikePostState()
+    data class Success(val data: LikeResponse) : LikePostState()
     data class Error(val message: String) : LikePostState()
 }
 
@@ -67,6 +74,55 @@ sealed class GetChatRoomState{
     object Loading: GetChatRoomState()
     data class Success(val data: List<InboxRes>): GetChatRoomState()
     data class Error(val message: String): GetChatRoomState()
+}
+
+sealed class JoinGroupState{
+    object Idle : JoinGroupState()
+    object Loading : JoinGroupState()
+    data class Success(val data: JoinGroupRes) : JoinGroupState()
+    data class Error(val message: String) : JoinGroupState()
+}
+
+sealed class GetSingleGroupState{
+    object Idle : GetSingleGroupState()
+    object Loading : GetSingleGroupState()
+    data class Success(val data: Group) : GetSingleGroupState()
+    data class Error(val message: String) : GetSingleGroupState()
+}
+
+sealed class CreateGroupState{
+    object Idle : CreateGroupState()
+    object Loading : CreateGroupState()
+    data class Success(val data: CreateGroupRes) : CreateGroupState()
+    data class Error(val message: String) : CreateGroupState()
+}
+
+sealed class GetGroupsState{
+    object Idle : GetGroupsState()
+    object Loading : GetGroupsState()
+    data class Success(val data: List<Group>) : GetGroupsState()
+    data class Error(val message: String) : GetGroupsState()
+}
+
+sealed class SearchGroupState{
+    object Idle : SearchGroupState()
+    object Loading : SearchGroupState()
+    data class Success(val data: List<Group>) : SearchGroupState()
+    data class Error(val message: String) : SearchGroupState()
+}
+
+sealed class GetMyGroupState{
+    object Idle : GetMyGroupState()
+    object Loading : GetMyGroupState()
+    data class Success(val data: List<Group>) : GetMyGroupState()
+    data class Error(val message: String) : GetMyGroupState()
+}
+
+sealed class GetMySurveysState{
+    object Idle : GetMySurveysState()
+    object Loading : GetMySurveysState()
+    data class Success(val data: List<UserAttendedSurvey>) : GetMySurveysState()
+    data class Error(val message: String) : GetMySurveysState()
 }
 
 class CommViewModel(
@@ -99,10 +155,238 @@ class CommViewModel(
     private val _getChatRoomsState = MutableStateFlow<GetChatRoomState>(GetChatRoomState.Idle)
     val getChatRoomsState: StateFlow<GetChatRoomState> = _getChatRoomsState.asStateFlow()
 
+    private val _getSingleSurveyState = MutableStateFlow<GetSingleSurveyState>(GetSingleSurveyState.Idle)
+    val getSingleSurveyState = _getSingleSurveyState.asStateFlow()
+
+    private val _createGroupState = MutableStateFlow<CreateGroupState>(CreateGroupState.Idle)
+    val createGroupState = _createGroupState.asStateFlow()
+
+    private val _getGroupsState = MutableStateFlow<GetGroupsState>(GetGroupsState.Idle)
+    val getGroupsState = _getGroupsState.asStateFlow()
+
+    private val _joinGroupState = MutableStateFlow<JoinGroupState>(JoinGroupState.Idle)
+    val joinGroupState = _joinGroupState.asStateFlow()
+
+    private val _searchGroupState = MutableStateFlow<SearchGroupState>(SearchGroupState.Idle)
+    val searchGroupState = _searchGroupState.asStateFlow()
+
+    private val _getMyGroupState = MutableStateFlow<GetMyGroupState>(GetMyGroupState.Idle)
+    val getMyGroupState = _getMyGroupState.asStateFlow()
+
+    private val _getSingleGroupState = MutableStateFlow<GetSingleGroupState>(GetSingleGroupState.Idle)
+    val getSingleGroupState = _getSingleGroupState.asStateFlow()
+
+    private val _getMySurveys=MutableStateFlow<GetMySurveysState>(GetMySurveysState.Idle)
+    val getMySurveyState = _getMySurveys.asStateFlow()
+
+
+    fun get_my_surveys(){
+        _getMySurveys.value = GetMySurveysState.Loading
+
+        viewModelScope.launch {
+            try {
+                val response = repo.getMySurveys()
+                Log.d("response",response.toString())
+                Log.d("response",response.body().toString())
+                Log.d("response",response.isSuccessful.toString())
+                Log.d("response",response.code().toString())
+
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _getMySurveys.value = GetMySurveysState.Success(it)
+                    } ?: throw Exception("Response body is null")
+                    } else {
+                    throw Exception("Failed to fetch data")
+                }
+            }
+            catch (e: Exception) {
+                _getMySurveys.value = GetMySurveysState.Error(e.message ?: "An error occurred")
+            }
+        }
+    }
+
+
+
+
+
+
+    fun get_groups(){
+        _getGroupsState.value = GetGroupsState.Loading
+
+        viewModelScope.launch {
+            try{
+                val response = repo.getGroups()
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _getGroupsState.value = GetGroupsState.Success(it)
+                    } ?: throw Exception("Response body is null")
+                    } else {
+                    throw Exception("Failed to fetch data")
+                }
+            }
+            catch (e: Exception) {
+                _getGroupsState.value = GetGroupsState.Error(e.message ?: "An error occurred")
+            }
+        }
+    }
+
+    fun create_group(
+        name:String,
+        description:String,
+        icon: MultipartBody.Part?
+    ){
+        Log.d("create group","view model called")
+        _createGroupState.value = CreateGroupState.Loading
+
+        viewModelScope.launch {
+            Log.d("CreateGroup", "2. Coroutine started")
+            try {
+                Log.d("CreateGroup", "3. Calling repository")
+
+                val response = repo.createGroup(
+                    name=name,
+                    description=description,
+                    icon=icon
+                )
+                Log.d("CreateGroup", "4. Repository returned")
+
+
+                Log.d("create group",response.toString())
+                Log.d("create grpup",response.body().toString())
+                Log.d("create grpup",response.isSuccessful.toString())
+                Log.d("create grpup",response.code().toString())
+
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _createGroupState.value = CreateGroupState.Success(it)
+                    } ?: throw Exception("Response body is null")
+                } else {
+                    throw Exception("Failed to fetch data")
+                }
+            } catch (e: Exception) {
+                _createGroupState.value = CreateGroupState.Error(e.message ?: "An error occurred")
+                }
+        }
+    }
+
+    fun getGroup(id:Int){
+        _getSingleGroupState.value = GetSingleGroupState.Loading
+        viewModelScope.launch {
+            try {
+                val response = repo.getGroup(id)
+
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _getSingleGroupState.value = GetSingleGroupState.Success(it)
+                    } ?: throw Exception("Response body is null")
+                    } else {
+                    throw Exception("Failed to fetch data")
+                }
+            }
+            catch (e: Exception) {
+                _getSingleGroupState.value = GetSingleGroupState.Error(e.message ?: "An error occurred")
+            }
+        }
+    }
+
+    fun searchGroup(search: String){
+
+        _searchGroupState.value = SearchGroupState.Loading
+        viewModelScope.launch {
+            try{
+                val response = repo.searchGroup(search)
+
+                Log.d("response",response.toString())
+                Log.d("response",response.body().toString())
+                Log.d("response",response.isSuccessful.toString())
+                Log.d("response",response.code().toString())
+
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _searchGroupState.value = SearchGroupState.Success(it)
+                    } ?: throw Exception("Response body is null")
+                } else {
+                    throw Exception("Failed to fetch data")
+                }
+            }
+            catch (e: Exception) {
+                _searchGroupState.value = SearchGroupState.Error(e.message ?: "An error occurred")
+                }
+        }
+    }
+
+    fun joinGroup(req: JoinGroupReq){
+        _joinGroupState.value = JoinGroupState.Loading
+
+        viewModelScope.launch {
+            try {
+                val response = repo.joinGroup(req)
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _joinGroupState.value = JoinGroupState.Success(it)
+                    } ?: throw Exception("Response body is null")
+                    } else {
+                    throw Exception("Failed to fetch data")
+                }
+            }
+            catch (e: Exception) {
+                _joinGroupState.value = JoinGroupState.Error(e.message ?: "An error occurred")
+            }
+        }
+    }
+
+    fun getMyGroups(){
+        _getMyGroupState.value = GetMyGroupState.Loading
+
+        viewModelScope.launch {
+            try {
+                val response = repo.myGroups()
+
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _getMyGroupState.value = GetMyGroupState.Success(it)
+                    } ?: throw Exception("Response body is null")
+                } else {
+                    throw Exception("Failed to fetch data")
+
+                }
+                }
+            catch (e: Exception) {
+                _getMyGroupState.value = GetMyGroupState.Error(e.message ?: "An error occurred")
+            }
+        }
+    }
+
+
+    fun get_single_survey(id: Int){
+        _getSingleSurveyState.value = GetSingleSurveyState.Loading
+        viewModelScope.launch {
+            try {
+                val response = repo.getSingleSurvey(
+                    id = id
+                )
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _getSingleSurveyState.value = GetSingleSurveyState.Success(it)
+                    } ?: throw Exception("Response body is null")
+                } else {
+                    throw Exception("Failed to fetch data")
+
+                }
+            }
+            catch (e: Exception) {
+                _getSingleSurveyState.value =
+                    GetSingleSurveyState.Error(e.message ?: "An error occurred")
+            }
+
+
+        }
+    }
+
 
 
     fun like_post(
-        postId: String
+        postId: Int
     ){
         _likePostState.value = LikePostState.Loading
         viewModelScope.launch {
@@ -146,19 +430,25 @@ class CommViewModel(
                     image=image,
                     category=category
                 )
+                Log.d("ADD_POST", "HTTP Code: ${response.code()}")
+                Log.d("ADD_POST", "Successful: ${response.isSuccessful}")
+                Log.d("ADD_POST", "Response Body: ${response.body()}")
+                Log.d("ADD_POST", "Error Body: ${response.errorBody()?.string()}")
 
-                Log.d("response",response.toString())
-                Log.d("response",response.body().toString())
+                if (response.isSuccessful && response.body() != null) {
 
-                Log.d("response",response.isSuccessful.toString())
+                    Log.d("ADD_POST", "Post API returned success")
 
-                Log.d("response",response.code().toString())
+                    _addPostState.value =
+                        AddPostState.Success(response.body()!!)
 
-                if(response.isSuccessful && response.body()!=null) {
-                    _addPostState.value= AddPostState.Success(response.body()!!)
-                }
-                else{
-                    _addPostState.value = AddPostState.Error(response.message())
+                } else {
+
+                    _addPostState.value =
+                        AddPostState.Error(
+                            response.errorBody()?.string()
+                                ?: response.message()
+                        )
                 }
             }
 

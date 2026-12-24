@@ -1,6 +1,7 @@
 package com.example.movie.movie
 
 import retrofit2.Response
+import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
@@ -37,22 +38,27 @@ interface MovieApiInterface{
 
     @GET("movies/filter-movies/")
     suspend fun getFilterMovies(
-
-        @Query("page") page: Int = 1,
-        @Query("language") language: String = "en-US",
-        @Query("sort_by") sortBy: String = "popularity.desc",
-        @Query("with_original_language") originalLanguage: String? = null,
-        @Query("with_origin_country") with_origin_country: String? = null,
-        @Query("include_adult") includeAdult: Boolean = false,
-        @Query("primary_release_year") releaseYear: Int? = null,
-        @Query("primary_release_date.gte") releaseDateGte: String? = null,
-        @Query("primary_release_date.lte") releaseDateLte: String? = null
+        @Query("page") page: Int,
+        @Query("language") language: String,
+        @Query("sort_by") sortBy: String,
+        @Query("with_original_language") originalLanguage: String?,
+        @Query("with_origin_country") with_origin_country: String?,
+        @Query("include_adult") includeAdult: Boolean,
+        @Query("primary_release_year") releaseYear: Int?,
+        @Query("release_date.gte") releaseDateGte: String?,
+        @Query("release_date.lte") releaseDateLte: String?
     ) : Response<PopularMovieResponse>
 
     @GET("movies/recent-searches/")
     suspend fun recentSearches(
         @Header("Authorization") token: String
     ): Response<RecentSearch>
+
+    @POST("movies/movie-review/")
+    suspend fun addReview(
+        @Header("Authorization") token: String,
+        @Body req: MovieReviewReq
+    ): Response<MovieReviewRes>
 
 
 

@@ -14,7 +14,7 @@ import retrofit2.http.Query
 interface CommApiInterface {
 
     @Multipart
-    @POST("movies/posts")
+    @POST("movies/posts/")
     suspend fun addPost(
         @Header("Authorization") token: String,
 
@@ -23,7 +23,7 @@ interface CommApiInterface {
         @Part("category") category: String,
         @Part image:MultipartBody.Part?
 
-    ): Response<PostResponse>
+    ): Response<CreatePostResponse>
 
     @GET("movies/posts/")
     suspend fun getAllPosts(
@@ -44,17 +44,30 @@ interface CommApiInterface {
         @Header("Authorization") token: String,
     ) : Response<AllSurveyResponse>
 
+    @GET("accounts/surveys/{id}/")
+    suspend fun getSingleSurvey(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+    ) : Response<SingleSurveyResponse>
+
     @POST("accounts/surveys/submit-survey-response/")
     suspend fun userSurveyRes(
         @Header("Authorization") token: String,
         @Body body: List<UserSurveyResponse>
     ): Response<List<UserSurveyResponse>>
 
+    @GET("accounts/my-attended-surveys/")
+    suspend fun getMySurveys(
+        @Header("Authorization") token: String,
+    ) : Response<List<UserAttendedSurvey>>
 
-    @POST("movies/posts/like/{post_id}")
+
+
+    @POST("movies/posts/like/{post_id}/")
     suspend fun likePost(
-        @Path("post_id") postId: String
-    ): Response<Unit>
+        @Header("Authorization") token: String,
+        @Path("post_id") postId: Int
+    ): Response<LikeResponse>
 
     @POST("chats/create-room/")
     suspend fun createChatRoom(
@@ -66,6 +79,50 @@ interface CommApiInterface {
     suspend fun getChatRooms(
         @Header("Authorization") token: String,
     ): Response<List<InboxRes>>
+
+
+    @Multipart
+    @POST("community/create-group/")
+    suspend fun createGroup(
+        @Header("Authorization") token: String,
+        @Part("name") name: String,
+        @Part("description") description: String,
+        @Part icon: MultipartBody.Part?
+    ): Response<CreateGroupRes>
+
+    @GET("community/create-group/")
+    suspend fun getGroups(
+        @Header("Authorization") token: String,
+    ): Response<List<Group>>
+
+    @GET("community/create-group/")
+    suspend fun searchGroup(
+        @Header("Authorization") token: String,
+        @Query("search") search: String,
+    ): Response<List<Group>>
+
+    @GET("community/get-group/{id}")
+    suspend fun getGroup(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+    ): Response<Group>
+
+
+    @POST("community/join-group/")
+    suspend fun joinGroup(
+        @Header("Authorization") token: String,
+        @Body body: JoinGroupReq
+    ): Response<JoinGroupRes>
+
+
+    @GET("community/my-groups/")
+    suspend fun myGroups(
+        @Header("Authorization") token: String,
+    ): Response<List<Group>>
+
+
+
+
 
 
 }

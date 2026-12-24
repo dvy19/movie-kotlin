@@ -38,8 +38,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun Settings(
     mainNavController: NavController,
-    userName: String = "Alex Rivera",
-    userHandle: String = "@alex_cinephile",
+
     onNavigateBack: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onSavedPostsClick: () -> Unit = {},
@@ -94,12 +93,7 @@ fun Settings(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Compact User Summary Header
-            ProfileSummaryHeader(
-                userName = userName,
-                userHandle = userHandle,
-                onClick = onEditProfileClick
-            )
+
 
             // Account Section
             SettingsSection(title = "Account") {

@@ -54,6 +54,15 @@ class CacheViewModel(
     private val _getMovie = MutableStateFlow<GetSavedMovieState>(GetSavedMovieState.Empty)
     val getMovie: StateFlow<GetSavedMovieState> = _getMovie.asStateFlow()
 
+    private val _isMovieSaved = MutableStateFlow(false)
+    val isMovieSaved = _isMovieSaved.asStateFlow()
+
+    fun checkMovieSaved(movieId: Int) {
+        viewModelScope.launch {
+            _isMovieSaved.value = repo.isMovieSaved(movieId)
+        }
+    }
+
 
 
 
@@ -94,6 +103,8 @@ class CacheViewModel(
         }
 
     }
+
+
 
     fun insertMovies(
         movie_id: Int,

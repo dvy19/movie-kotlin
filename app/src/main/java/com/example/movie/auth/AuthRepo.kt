@@ -78,5 +78,27 @@ class AuthRepo(
         )
     }
 
+    suspend fun forgotPassword(email:String):Response<OtpRes>{
+        return api.forgotPassword(
+            //token = "Bearer ${sessionManager.getAccessToken()}",
+            sendEmail = SendEmail(email)
+        )
+    }
+
+    suspend fun verifyOtp(req:SendOtpReq):Response<OtpVerifyRes>{
+        return api.verifyOtp(
+            //token = "Bearer ${sessionManager.getAccessToken()}",
+            sendOtpReq = req
+        )
+
+    }
+
+    suspend fun resetPassword(req:NewPasswordReq):Response<NewPassRes> {
+        return api.resetPassword(
+            //token = "Bearer ${sessionManager.getAccessToken()}",
+            newPasswordReq = req
+        )
+    }
+
 
 }

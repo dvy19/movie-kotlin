@@ -1,12 +1,13 @@
-package com.example.movie.screens
+package com.example.movie.screens.post
 
+import MoviePostCard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.MailOutline
-import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,12 +19,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import com.example.movie.Screens
+import com.example.movie.auth.CineSphereDarkColors
 import com.example.movie.auth.SessionManager
 import com.example.movie.community.CommRepo
 import com.example.movie.community.CommVMFac
 import com.example.movie.community.CommViewModel
 import com.example.movie.community.GetAllPostsState
-import com.example.movie.components.MoviePostCard
 
 // 1. Parent Feed Screen Composable
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,6 +52,7 @@ fun MovieFeedScreen(
     val getAllPostsState by viewModel.getAllPostsState.collectAsState()
 
 
+    MaterialTheme(colorScheme = CineSphereDarkColors) {
 
     Scaffold(
         topBar = {
@@ -67,6 +69,14 @@ fun MovieFeedScreen(
                         Icon(
                             imageVector = Icons.Default.MailOutline, // Or Icons.Default.ChatBubbleOutline / Icons.Default.Send
                             contentDescription = "Message Inbox",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    IconButton(onClick = {mainNavController.navigate(Screens.SearchGroupScreen.route)}) {
+                        Icon(
+                            imageVector = Icons.Default.Groups, // Or Icons.Default.ChatBubbleOutline / Icons.Default.Send
+                            contentDescription = "Search Groups",
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                     }
@@ -92,7 +102,8 @@ fun MovieFeedScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .padding(horizontal = 12.dp),
             contentPadding = PaddingValues(vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -169,4 +180,6 @@ fun MovieFeedScreen(
         }
 
     }
+
+}
 }

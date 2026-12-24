@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Message
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.example.movie.auth.AuthVM
+import com.example.movie.auth.CineSphereDarkColors
 import com.example.movie.auth.GetAllUsersState
 import com.example.movie.auth.User
 import com.example.movie.community.CommViewModel
@@ -40,7 +42,7 @@ fun AllUsersScreen(
 
 ) {
 
-    /*
+
     val viewModel:AuthVM=viewModel()
 
     LaunchedEffect(Unit){
@@ -49,10 +51,11 @@ fun AllUsersScreen(
 
     val getAllUsersState by viewModel.getAllUsersState.collectAsState()
 
-     */
+
 
     val context=LocalContext.current
 
+    /*
     val vm: CommViewModel=viewModel{
         CommViewModel(
             repo = com.example.movie.community.CommRepo(
@@ -68,36 +71,49 @@ fun AllUsersScreen(
     }
 
 
+     */
 
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Users", fontWeight = FontWeight.Bold) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+    MaterialTheme(colorScheme = CineSphereDarkColors) {
+
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Users", fontWeight = FontWeight.Bold) },
+
+                    actions = {
+                        IconButton(onClick = { mainNavController.navigate("all_users") }) {
+                            Icon(
+                                imageVector = Icons.Default.Message,
+                                contentDescription = "Messages"
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    )
                 )
-            )
-        }
-    ) { innerPadding ->
-
-        when(val state=getChatRoomsState) {
-
-            /*
-            is GetAllUsersState.Idle -> {
 
             }
-            is GetAllUsersState.Loading -> {
 
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No users available")
+        ) { innerPadding ->
+
+            when (val state = getAllUsersState) {
+                is GetAllUsersState.Idle -> {
+
                 }
 
-            }
+                is GetAllUsersState.Loading -> {
 
-            is GetAllUsersState.Success -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("No users available")
+                    }
 
-                val users = state.data
+                }
+
+                is GetAllUsersState.Success -> {
+
+                    val users = state.data
 
 
                     LazyColumn(
@@ -109,25 +125,27 @@ fun AllUsersScreen(
                     ) {
                         items(users) { user ->
                             UserCard(
-                                user = user ,
+                                user = user,
                                 mainNavController
 
-                                )
+                            )
                         }
                     }
 
 
+                }
+
+                is GetAllUsersState.Error -> {
+
+                }
+
             }
 
-            is GetAllUsersState.Error -> {
 
-            }
-
-
+            /*
+        when(val state=getChatRoomsState) {
 
 
-        }
-        */
 
 
             is GetChatRoomState.Idle->{
@@ -166,10 +184,13 @@ fun AllUsersScreen(
 
             }
 
+         */
 
 
         }
+
     }
+
 }
 
 @Composable

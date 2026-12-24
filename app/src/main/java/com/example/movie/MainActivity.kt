@@ -58,9 +58,16 @@ sealed class Screens(val route: String){
 
     data object ProfileScreen:Screens("profile")
 
-    data object SurveyDetailScreen:Screens("survey_details")
+    data object SurveyDetailScreen:Screens("survey_details/{id}")
 
     data object OfflineSavedMoviesScreen:Screens("offline_saved_movies")
+
+    data object MovieReviewScreen:Screens("movie_review")
+
+    data object AddReviewScreen:Screens("add_review/{movieTitle}/{movieId}")
+
+    data object CreateGroupScreen:Screens("create_group")
+    data object SearchGroupScreen:Screens("search_group")
 
 
 

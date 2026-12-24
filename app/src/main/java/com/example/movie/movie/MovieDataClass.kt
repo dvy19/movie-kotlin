@@ -302,3 +302,41 @@ data class SpokenLanguage(
 data class RecentSearch(
     var recent_searches:List<String>
 )
+
+data class MovieReviewReq(
+    val tmdb_movie_id:Int,
+    val review:String,
+    val rating:Int
+
+)
+
+/*
+{
+    "message": "Review submitted successfully",
+    "data": {
+        "id": 1,
+        "rating": 4,
+        "review": "Nice VFX and direction.",
+        "tmdb_movie_id": 801688,
+        "created_at": "2026-12-21T05:36:19.502013Z",
+        "updated_at": "2026-12-21T05:36:19.502064Z",
+        "user": 36
+    }
+}
+
+ */
+data class MovieReviewRes(
+    val message:String,
+    var data:Review
+)
+data class Review(
+    val id:Int,
+    val tmdb_movie_id:Int,
+    val review:String,
+    val rating:Int,
+    val created_at:String,
+    val updated_at:String,
+    val user:Int
+
+
+)

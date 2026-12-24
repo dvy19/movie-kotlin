@@ -1,5 +1,8 @@
 package com.example.movie.screens
 
+import android.util.Log
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,9 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.Movie
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -29,208 +31,177 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.movie.auth.CineSphereDarkColors
 import com.example.movie.auth.SessionManager
 import com.example.movie.community.CommRepo
 import com.example.movie.community.CommVMFac
 import com.example.movie.community.CommViewModel
-import com.example.movie.community.GetAllSurveysState
+import com.example.movie.community.GetSingleSurveyState
 import com.example.movie.community.Survey
 import com.example.movie.community.SurveyQuestion
 import com.example.movie.community.UserSurveyResponse
+import com.example.movie.community.UserSurveyResponseState
+import com.example.movie.movie.MovieRepo
+import com.example.movie.movie.MovieVM
+import com.example.movie.movie.MovieVMFac
 import kotlinx.coroutines.launch
 
-
-data class SurveyAnswerPayload(
-    val question: Int,
-    val selected_choice: String?,
-    val has_attended: Boolean
-)
-
-private fun buildSurveyPayload(
-    questions: List<SurveyQuestion>,
-    selectedAnswers: Map<Int, Int>
-): List<UserSurveyResponse> {
-    return questions.mapIndexed { qIndex, question ->
-        val choiceIndex = selectedAnswers[qIndex]
-        val choices = listOf(
-            question.choice_1,
-            question.choice_2,
-            question.choice_3,
-            question.choice_4
-        )
-        UserSurveyResponse(
-            question = question.id, // or qIndex + 1 if your API expects 1..4 index
-            selectedChoice = choiceIndex?.let { choices[it] }, // actual choice text, or null if skipped
-            hasAttended = choiceIndex != null
-        )
-    }
-}
-
+private const val TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p"
 
 
 @Composable
 fun SurveyDetailScreen(
-    mainNavController: NavController
+    id:Int?,
+    mainNavController: NavController,
 ){
 
-    val context = LocalContext.current
-    val commViewModel: CommViewModel= viewModel(
-        factory = CommVMFac(
-            repository = CommRepo(
-                sessionManager = SessionManager(context)
-            )
-        )
+    val context= LocalContext.current
+
+    val viewModel: CommViewModel = viewModel(
+
+        factory = CommVMFac(CommRepo(SessionManager(context)))
     )
 
-    val getAllSurveysState by commViewModel.getAllSurveysState.collectAsState()
+    val getSingleSurveyState by viewModel.getSingleSurveyState.collectAsState()
 
-    LaunchedEffect(Unit) {
-        commViewModel.get_all_surveys()
+    LaunchedEffect(Unit){
+
+        id?.let{
+            viewModel.get_single_survey(it)
+        }
     }
 
-    when(val state=getAllSurveysState){
-        is GetAllSurveysState.Loading -> {
+    when(val state=getSingleSurveyState){
+
+        is GetSingleSurveyState.Loading -> {
             CircularProgressIndicator()
         }
-        is GetAllSurveysState.Success -> {
-            SurveyDetailLayout(
-                survey = state.data.data[0]
+
+        is GetSingleSurveyState.Success -> {
+
+            SurveyDetailScreenLayout(
+                survey = state.data.data,
+                onBackClick = { mainNavController.popBackStack() },
+
             )
+
         }
-        is GetAllSurveysState.Error -> {
+        is GetSingleSurveyState.Error -> {
             Text(text = state.message)
         }
         else -> {
 
         }
+
     }
 
+
+
 }
-// --- Parent Screen ---
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SurveyDetailLayout(
+fun SurveyDetailScreenLayout(
     survey: Survey,
-    onBackClick: () -> Unit = {},
-    onSubmitSurvey: (Map<Int, Int>) -> Unit = {}
+    onBackClick: () -> Unit,
+    // onSubmitSurvey: (List<UserSurveyResponse>) -> Unit
 ) {
+    val questions = remember(survey.survey_questions) {
+        survey.survey_questions.sortedBy { it.order }
+    }
 
+    val context= LocalContext.current
 
-    val context = LocalContext.current
-    val commViewModel: CommViewModel= viewModel(
-        factory = CommVMFac(
-            repository = CommRepo(
-                sessionManager = SessionManager(context)
-            )
-        )
+    val viewModel: CommViewModel = viewModel(
+
+        factory = CommVMFac(CommRepo(SessionManager(context)))
     )
+    val userSurveyResponseState by viewModel.userSurveyResponseState.collectAsState()
 
-    // Tracks selected choice index (0..3) per question index (0..3)
-    val selectedAnswers = remember { mutableStateMapOf<Int, Int>() }
-    val pagerState = rememberPagerState(pageCount = { survey.survey_questions.size })
+    LaunchedEffect(userSurveyResponseState){
+        if(userSurveyResponseState is UserSurveyResponseState.Success){
+            Log.d("SurveyDetailScreen", "Survey submitted successfully")
+        }
+    }
+    val pagerState = rememberPagerState(pageCount = { questions.size })
     val coroutineScope = rememberCoroutineScope()
 
-    val isSurveyActive = survey.status.equals("published", ignoreCase = true)
-    val allQuestionsAnswered = selectedAnswers.size == survey.survey_questions.size
+    // Map<QuestionId, SelectedChoiceString>
+    val selectedAnswers = remember { mutableStateMapOf<Int, String>() }
+    var isSubmitting by remember { mutableStateOf(false) }
+
+    val allAnswered = selectedAnswers.size == questions.size
+    val currentQuestion = questions.getOrNull(pagerState.currentPage)
+    val isLastPage = pagerState.currentPage == questions.lastIndex
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = {
                     Text(
-                        text = "Community Survey",
+                        text = "Survey Details",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onBackground
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Navigate back"
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.9f)
+                )
             )
         },
         bottomBar = {
-            Surface(
-                tonalElevation = 3.dp,
-                shadowElevation = 8.dp
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Previous Question Button
-                    OutlinedButton(
-                        onClick = {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                            }
-                        },
-                        enabled = pagerState.currentPage > 0,
-                        shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Previous question",
-                            modifier = Modifier.size(18.dp)
+            SurveyBottomBar(
+                currentPage = pagerState.currentPage,
+                totalPages = questions.size,
+                isLastPage = isLastPage,
+                allAnswered = allAnswered,
+                isSubmitting = isSubmitting,
+                onPrevious = {
+                    coroutineScope.launch {
+                        if (pagerState.currentPage > 0) {
+                            pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                        }
+                    }
+                },
+                onNext = {
+                    coroutineScope.launch {
+                        if (pagerState.currentPage < questions.lastIndex) {
+                            pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                        }
+                    }
+                },
+                onSubmit = {
+                    isSubmitting = true
+                    val payload = questions.map { q ->
+                        val choice = selectedAnswers[q.id]
+                        UserSurveyResponse(
+                            question = q.id,
+                            selectedChoice = choice ?: "",
+                            hasAttended = choice != null
                         )
                     }
 
-                    // Next or Submit Button
-                    if (pagerState.currentPage < survey.survey_questions.lastIndex) {
-                        FilledTonalButton(
-                            onClick = {
-                                coroutineScope.launch {
-                                    pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                                }
-                            },
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(vertical = 12.dp)
-                        ) {
-                            Text("Next Question")
-                            Spacer(Modifier.width(6.dp))
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    } else {
-                        Button(
-                            onClick = {
+                    Log.d("SurveyDetailScreen", "payload: $payload")
 
-                                    val payload = buildSurveyPayload(
-                                        selectedAnswers = selectedAnswers,
-                                        questions = survey.survey_questions
-                                    )
-                                    commViewModel.user_survey_response(payload)
+                    viewModel.user_survey_response(payload)
 
-                                      },
-                            enabled = isSurveyActive && allQuestionsAnswered,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(12.dp),
-                            contentPadding = PaddingValues(vertical = 12.dp)
-                        ) {
-                            Text(
-                                text = if (isSurveyActive) "Submit Survey" else "Survey Closed",
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
+                    isSubmitting = false
                 }
-            }
+            )
         }
     ) { innerPadding ->
         Column(
@@ -238,13 +209,18 @@ fun SurveyDetailLayout(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // 1. Top Survey Details Section
-            SurveyHeaderSection(survey = survey)
+            // 1. Movie Backdrop + Poster Header
+            MovieHeroSection(survey = survey)
 
-            // 2. Progress Indicator Header
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 2. Survey Title, Status, Dates & Overview
+            SurveyInfoSection(survey = survey)
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // 3. Progress Header & Dots
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -253,256 +229,329 @@ fun SurveyDetailLayout(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Question ${pagerState.currentPage + 1} of ${survey.survey_questions.size}",
+                    text = "Questions (${selectedAnswers.size}/${questions.size} answered)",
                     style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
 
-                // Step Dots
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    repeat(survey.survey_questions.size) { index ->
-                        val isCurrent = pagerState.currentPage == index
-                        val isAnswered = selectedAnswers.containsKey(index)
-                        Box(
-                            modifier = Modifier
-                                .height(8.dp)
-                                .width(if (isCurrent) 22.dp else 8.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    when {
-                                        isCurrent -> MaterialTheme.colorScheme.primary
-                                        isAnswered -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-                                        else -> MaterialTheme.colorScheme.surfaceVariant
-                                    }
-                                )
-                        )
-                    }
+                Text(
+                    text = "${pagerState.currentPage + 1} of ${questions.size}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Horizontal Indicator Dots
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                questions.forEachIndexed { index, q ->
+                    val isCurrent = index == pagerState.currentPage
+                    val isAnswered = selectedAnswers.containsKey(q.id)
+                    val width by animateDpAsState(if (isCurrent) 28.dp else 10.dp, label = "dotW")
+                    val color by animateColorAsState(
+                        targetValue = when {
+                            isCurrent -> MaterialTheme.colorScheme.primary
+                            isAnswered -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+                            else -> MaterialTheme.colorScheme.outline
+                        },
+                        label = "dotColor"
+                    )
+                    Box(
+                        modifier = Modifier
+                            .height(6.dp)
+                            .width(width)
+                            .clip(CircleShape)
+                            .background(color)
+                            .clickable {
+                                coroutineScope.launch { pagerState.animateScrollToPage(index) }
+                            }
+                    )
                 }
             }
 
-            // 3. Horizontal Movable Question Component
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 4. Horizontal Slider for Questions
             HorizontalPager(
                 state = pagerState,
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 pageSpacing = 12.dp,
                 modifier = Modifier.fillMaxWidth()
-            ) { pageIndex ->
-                val question = survey.survey_questions[pageIndex]
+            ) { page ->
+                val question = questions[page]
                 QuestionCard(
-                    questionNumber = pageIndex + 1,
                     question = question,
-                    selectedChoiceIndex = selectedAnswers[pageIndex],
-                    enabled = isSurveyActive,
-                    onChoiceSelected = { choiceIdx ->
-                        selectedAnswers[pageIndex] = choiceIdx
+                    index = page + 1,
+                    total = questions.size,
+                    selectedChoice = selectedAnswers[question.id],
+                    onSelectChoice = { choice ->
+                        selectedAnswers[question.id] = choice
                     }
                 )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun MovieHeroSection(survey: Survey) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(220.dp)
+    ) {
+        // Backdrop image
+        AsyncImage(
+            model = survey.backdrop_path?.let { "$TMDB_IMAGE_BASE/w780$it" },
+            contentDescription = "${survey.movie} backdrop",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Dark gradient fade into background
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color.Transparent,
+                            MaterialTheme.colorScheme.background.copy(alpha = 0.65f),
+                            MaterialTheme.colorScheme.background
+                        )
+                    )
+                )
+        )
+
+        // Poster + Movie Title overlay
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                shadowElevation = 8.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier
+                    .width(86.dp)
+                    .height(126.dp)
+            ) {
+                AsyncImage(
+                    model = survey.poster_path?.let { "$TMDB_IMAGE_BASE/w342$it" },
+                    contentDescription = "${survey.movie} poster",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            Spacer(modifier = Modifier.width(14.dp))
+
+            Column(modifier = Modifier.padding(bottom = 4.dp)) {
+                StatusBadge(status = survey.status)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = survey.movie,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Default.Movie,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = survey.release_date ?: "Release TBA",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SurveyHeaderSection(survey: Survey) {
-    val isActive = survey.status.equals("ACTIVE", ignoreCase = true)
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+private fun SurveyInfoSection(survey: Survey) {
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Text(
+            text = survey.title,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground
         )
-    ) {
-        Column {
-            // Banner Image with Status Overlay
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(175.dp)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = survey.surveyDescription,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Survey Window Pill
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(10.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                AsyncImage(
-                    model = survey.movie_image,
-                    contentDescription = survey.movie,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
+                Icon(
+                    imageVector = Icons.Default.Event,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
                 )
-
-                // Subtle bottom scrim for contrast
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.65f)),
-                                startY = 80f
-                            )
-                        )
-                )
-
-                // Status Badge (Top-End)
-                Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(12.dp),
-                    shape = CircleShape,
-                    color = if (isActive) Color(0xFF1B5E20) else MaterialTheme.colorScheme.errorContainer
-                ) {
-                    Text(
-                        text = survey.status.uppercase(),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isActive) Color.White else MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                    )
-                }
-
-                // Movie Name Tag (Bottom-Start)
-                Row(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Movie,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Text(
-                        text = survey.movie,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            // Text Details: Title, Dates, Description
-            Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+                Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = survey.title,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
-                )
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.DateRange,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Text(
-                        text = "${survey.start_date} – ${survey.end_date}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Text(
-                    text = survey.description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    text = "${formatIsoDate(survey.start_date)}  —  ${formatIsoDate(survey.end_date)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Expandable Movie Overview
+        var expanded by remember { mutableStateOf(false) }
+        Text(
+            text = survey.movieOverview,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = if (expanded) Int.MAX_VALUE else 3,
+            overflow = TextOverflow.Ellipsis,
+            lineHeight = 19.sp,
+            modifier = Modifier.clickable { expanded = !expanded }
+        )
+        Text(
+            text = if (expanded) "Show less" else "Read more",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier
+                .padding(top = 4.dp)
+                .clickable { expanded = !expanded }
+        )
     }
 }
 
 @Composable
 private fun QuestionCard(
-    questionNumber: Int,
     question: SurveyQuestion,
-    selectedChoiceIndex: Int?,
-    enabled: Boolean,
-    onChoiceSelected: (Int) -> Unit
+    index: Int,
+    total: Int,
+    selectedChoice: String?,
+    onSelectChoice: (String) -> Unit
 ) {
-
-    val choices=listOf(question.choice_1 , question.choice_2 , question.choice_3 , question.choice_4)
-    Card(
-        modifier = Modifier.fillMaxWidth(),
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Column(modifier = Modifier.padding(18.dp)) {
             Text(
-                text = "Q$questionNumber. ${question.question_text}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                text = "QUESTION $index OF $total",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 1.sp
             )
 
+            Spacer(modifier = Modifier.height(8.dp))
 
+            Text(
+                text = question.question_text,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
 
-            choices.forEachIndexed { index, choiceText ->
-                val isSelected = selectedChoiceIndex == index
-                val borderColor = if (isSelected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                }
-                val containerColor = if (isSelected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLowest
-                }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            question.choices().forEach { choice ->
+                val isSelected = selectedChoice == choice
+                val containerColor by animateColorAsState(
+                    if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                    else MaterialTheme.colorScheme.surfaceVariant,
+                    label = "choiceBg"
+                )
+                val borderColor by animateColorAsState(
+                    if (isSelected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.outline,
+                    label = "choiceBorder"
+                )
 
                 Surface(
+                    color = containerColor,
+                    shape = RoundedCornerShape(12.dp),
+                    border = BorderStroke(1.dp, borderColor),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(enabled = enabled) { onChoiceSelected(index) },
-                    shape = RoundedCornerShape(12.dp),
-                    color = containerColor,
-                    border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor)
+                        .padding(vertical = 5.dp)
+                        .clickable { onSelectChoice(choice) }
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Icon(
-                            imageVector = if (isSelected) {
-                                Icons.Filled.CheckCircle
-                            } else {
-                                Icons.Outlined.RadioButtonUnchecked
-                            },
-                            contentDescription = null,
-                            tint = if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                            modifier = Modifier.size(20.dp)
-                        )
-
                         Text(
-                            text = choiceText,
+                            text = choice,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
+                            color = MaterialTheme.colorScheme.onSurface
                         )
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Default.CheckCircle,
+                                contentDescription = "Selected",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(18.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.Transparent)
+                                    .then(
+                                        Modifier.padding(1.dp)
+                                    )
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = Color.Transparent,
+                                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)),
+                                    modifier = Modifier.fillMaxSize()
+                                ) {}
+                            }
+                        }
                     }
                 }
             }
@@ -510,63 +559,113 @@ private fun QuestionCard(
     }
 }
 
-// --- Sample Preview Data ---
-private fun sampleSurveyData() = Survey(
-    id = 101,
-    movie = "Dune: Part Two",
-    title = "Audience Verdict & Cinematography Poll",
-    start_date = "Nov 18, 2026",
-    end_date = "Nov 25, 2026",
-    movie_image = "https://image.tmdb.org/t/p/w780/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg",
-    description = "Share your thoughts on Denis Villeneuve's visual storytelling, sound design, and character arcs with the community.",
-    status = "ACTIVE",
-    survey_questions = listOf(
-        SurveyQuestion(
-            id = 1,
-            question_text = "Which element stood out the most in the film?",
+@Composable
+private fun SurveyBottomBar(
+    currentPage: Int,
+    totalPages: Int,
+    isLastPage: Boolean,
+    allAnswered: Boolean,
+    isSubmitting: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onSubmit: () -> Unit
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        tonalElevation = 0.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (currentPage > 0) {
+                OutlinedButton(
+                    onClick = onPrevious,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = "Previous",
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
 
-            choice_1 = "IMAX Cinematography & Visuals",
-            choice_2 = "Hans Zimmer's Background Score",
-            choice_3 = "Paul Atreides' Character Arc",
-            choice_4 = "Action Choreography & Scale",
-            order = 1
+            if (isLastPage) {
+                Button(
+                    onClick = onSubmit,
+                    enabled = !isSubmitting,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CineSphereDarkColors.primary,
+                        contentColor = CineSphereDarkColors.background
+                    ),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.weight(1.4f)
+                ) {
+                    Text(
+                        text = if (allAnswered) "Submit Survey" else "Submit (${totalPages} Qs)",
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            } else {
+                Button(
+                    onClick = onNext,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = CineSphereDarkColors.primary,
+                        contentColor = CineSphereDarkColors.background
+                    ),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.weight(1.4f)
+                ) {
+                    Text(text = "Next", fontWeight = FontWeight.SemiBold)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+        }
+    }
+}
 
-        ),
-        SurveyQuestion(
-            id =2,
-            question_text = "How would you rate the pacing across the 166-minute runtime?",
+@Composable
+private fun StatusBadge(status: String) {
+    val label = status.replaceFirstChar { it.uppercase() }
+    val bgColor = when (status.lowercase()) {
+        "active", "published" -> Color(0xFF143524)
+        "draft" -> MaterialTheme.colorScheme.surfaceVariant
+        else -> MaterialTheme.colorScheme.error.copy(alpha = 0.2f)
+    }
+    val textColor = when (status.lowercase()) {
+        "active", "published" -> Color(0xFF4ADE80)
+        "draft" -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.error
+    }
 
-                choice_1 = "Gripping from start to finish",
-            choice_2 ="Slow build-up, explosive second half",
-            choice_3 ="Slightly rushed in the final act",
-            choice_4 = "Felt too long overall",
-            order=2
-
-        ),
-        SurveyQuestion(
-            id = 3,
-            question_text = "Which supporting performance impressed you most?",
-
-                choice_1 = "Rebecca Ferguson (Lady Jessica)",
-            choice_2 ="Austin Butler (Feyd-Rautha)",
-            choice_3 ="Javier Bardem (Stilgar)",
-            choice_4= "Zendaya (Chani)",
-            order = 3
-
-        ),
-        SurveyQuestion(
-            id =4,
-            question_text = "Would you rewatch it in theaters before Part Three?",
-
-               choice_1 =  "Definitely in IMAX again",
-                choice_2 = "Yes, standard screening",
-               choice_3 =  "Will rewatch at home on streaming",
-               choice_4 =  "Once was enough for me",
-                order=4
-
+    Surface(
+        color = bgColor,
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(1.dp, textColor.copy(alpha = 0.4f))
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = textColor,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
         )
-    ),
-    rating = TODO(),
-    created_by = TODO(),
-    created_at = TODO()
-)
+    }
+}
+
+private fun formatIsoDate(iso: String): String {
+    // Simple zero-dependency slice for "2026-12-22T03:30:00Z" -> "2026-12-22"
+    return iso.substringBefore("T")
+}

@@ -31,6 +31,13 @@ class MovieRepo(
 
     }
 
+    suspend fun addReview(req: MovieReviewReq):Response<MovieReviewRes>{
+        return api.addReview(
+            token = "Bearer ${sessionManager.getAccessToken()}",
+            req = req
+        )
+    }
+
 
 
     suspend fun getPopularMovies(
@@ -67,7 +74,7 @@ class MovieRepo(
         language: String,
         sortBy: String = "popularity.desc",
         originalLanguage: String? = null,
-        with_origin_country:String,
+        with_origin_country:String?,
         includeAdult: Boolean = false,
         releaseYear: Int? = null,
 

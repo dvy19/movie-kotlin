@@ -13,6 +13,10 @@ class CacheRepo(
         return genreDao.getAllGenre()
     }
 
+    suspend fun isMovieSaved(movieId: Int): Boolean {
+        return movieDao.isMovieSaved(movieId)
+    }
+
     suspend fun insertMovie(
         movie_id:Int,
         image:String,

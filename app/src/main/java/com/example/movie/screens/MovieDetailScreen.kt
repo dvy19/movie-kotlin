@@ -1,6 +1,7 @@
 package com.example.movie.screens
 
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.movie.auth.SessionManager
+import com.example.movie.community.CreateGroupState
 import com.example.movie.movie.Genre
 import com.example.movie.movie.MovieDetailState
 import com.example.movie.movie.MovieDetails
@@ -71,6 +73,7 @@ import com.example.movie.room.CacheRepo
 import com.example.movie.room.CacheViewModel
 import com.example.movie.room.CacheVmFac
 import com.example.movie.room.DatabaseProvider
+import com.example.movie.room.SaveMovieState
 
 private val MovieDarkColorScheme = darkColorScheme(
     primary = Color(0xFFE50914),
@@ -96,6 +99,7 @@ fun MovieCommunityDarkTheme(content: @Composable () -> Unit) {
         content = content
     )
 }
+
 private const val TMDB_BACKDROP_BASE = "https://image.tmdb.org/t/p/w780"
 private const val TMDB_POSTER_BASE = "https://image.tmdb.org/t/p/w500"
 
@@ -113,6 +117,7 @@ fun MovieDetailScreen(
     val movieDetailState by viewModel.movieDetailState.collectAsState()
 
     val context = LocalContext.current
+
     val cacheVm: CacheViewModel = viewModel {
         val db = DatabaseProvider.getDatabase(context)
         CacheViewModel(
@@ -122,6 +127,24 @@ fun MovieDetailScreen(
             )
         )
     }
+
+    val isSavedOffline by cacheVm.isMovieSaved.collectAsState()
+
+
+
+    val saveMovieState by cacheVm.saveMovie.collectAsState()
+
+    // var isSavedOffline by remember { mutableStateOf(false)}
+
+    LaunchedEffect(saveMovieState)
+    {
+        if (saveMovieState is SaveMovieState.Success) {
+            Toast.makeText(context, "Movie Saved Locally", Toast.LENGTH_SHORT).show()
+
+
+        }
+    }
+
 
     LaunchedEffect(Unit) {
 
@@ -140,9 +163,16 @@ fun MovieDetailScreen(
 
         is MovieDetailState.Success -> {
 
+            val data=state.data
+
+
+            LaunchedEffect(state.data.id) {
+                cacheVm.checkMovieSaved(state.data.id)
+            }
+
             MovieDetailLayout(
-                movie = state.data,
-                isSavedOffline = false,
+                movie = data,
+                isSavedOffline = isSavedOffline,
                 isLiked = false,
                 onBackClick = { mainNavController.popBackStack() },
                 onSaveOfflineClick = {
@@ -429,7 +459,7 @@ fun MovieDetailLayout(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Saved Offline",
+                            text = "Saved Offline ",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1

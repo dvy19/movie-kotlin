@@ -20,6 +20,9 @@ interface GenreDao {
 @Dao
 interface MovieDao{
 
+    @Query("SELECT EXISTS(SELECT 1 FROM saved_movie WHERE movie_id = :movieId)")
+    suspend fun isMovieSaved(movieId: Int): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMovie(movie:MovieEntity)
 

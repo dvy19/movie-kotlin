@@ -21,6 +21,13 @@ sealed class RecentSearchState{
     object Empty: RecentSearchState()
 }
 
+sealed class MovieReviewState{
+    data class Success(val data: MovieReviewRes): MovieReviewState()
+    data class Error(val message: String): MovieReviewState()
+    object Loading: MovieReviewState()
+    object Empty: MovieReviewState()
+}
+
 sealed class GetGenreState{
     data class Success(val data: MovieGenreResponse): GetGenreState()
     data class Error(val message: String): GetGenreState()
@@ -72,6 +79,9 @@ class MovieVM(
 
     private val _recentSearchState = MutableStateFlow<RecentSearchState>(RecentSearchState.Empty)
     val recentSearchState: StateFlow<RecentSearchState> = _recentSearchState.asStateFlow()
+
+    private val _movieReviewState = MutableStateFlow<MovieReviewState>(MovieReviewState.Empty)
+    val movieReviewState: StateFlow<MovieReviewState> = _movieReviewState.asStateFlow()
 
 
     fun get_movies_by_genre(
@@ -258,12 +268,11 @@ class MovieVM(
         viewModelScope.launch {
             try {
                 val response = repo.getFilterMovies(
-
                     page = page,
                     language = language,
                     sortBy = sortBy,
                     originalLanguage = originalLanguage?.takeIf { it.isNotBlank() },
-                    with_origin_country = with_origin_country.toString(),
+                    with_origin_country = with_origin_country,
                     includeAdult = includeAdult,
                     releaseYear = releaseYear,
                     releaseDateGte = releaseDateGte?.takeIf { it.isNotBlank() },
@@ -312,6 +321,37 @@ class MovieVM(
             }
 
         }
+    }
+
+    fun addMovieReview(req:MovieReviewReq){
+        _movieReviewState.value = MovieReviewState.Loading
+        viewModelScope.launch {
+            try {
+                val response = repo.addReview(req)
+
+                Log.d("MovieVM review", "Response isSuccessful: ${response.isSuccessful}")
+                Log.d("MovieVM review", "Response code: ${response.code()}")
+                Log.d("MovieVM review", "Response body: ${response.body()}")
+
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _movieReviewState.value = MovieReviewState.Success(it)
+
+
+                    } ?: throw Exception("Response body is null")
+                } else {
+                    throw Exception("Failed to fetch data")
+                }
+
+
+            }
+            catch (e: Exception) {
+                _movieReviewState.value = MovieReviewState.Error(e.message ?: "An error occurred")
+            }
+
+
+        }
+
     }
 
 

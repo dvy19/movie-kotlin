@@ -51,7 +51,7 @@ fun RecentSurveyCard(
         Box(modifier = Modifier.fillMaxSize()) {
             // 1. Background Movie Poster/Backdrop Image
             AsyncImage(
-                model = survey.movie_image,
+                model = survey.poster_path,
                 contentDescription = "${survey.movie} poster",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize()
@@ -147,32 +147,6 @@ fun RecentSurveyCard(
                     }
                 }
             }
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun RecentSurveyCardPreview() {
-    MaterialTheme {
-        Box(modifier = Modifier.padding(16.dp)) {
-            RecentSurveyCard(
-                survey = Survey(
-                    id = 2,
-                    title = "Audience Reactions & Visual Effects Feedback",
-                    movie = "Dune: Part Two",
-                    movie_image = "https://example.com/dune_backdrop.jpg",
-                    start_date = "Nov 15, 2026",
-                    end_date = "Nov 30, 2026",
-                    rating = 9,
-                    description = "Vote on your favorite elements, scenes, and ending interpretations for Dune: Part Two.",
-                    status = "published",
-                    created_by = 1,
-                    created_at = "2026-11-20",
-                    survey_questions = emptyList()
-                ),
-                onClick = {}
-            )
         }
     }
 }

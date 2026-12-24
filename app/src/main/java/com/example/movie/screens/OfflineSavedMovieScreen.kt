@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cases
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Message
@@ -26,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.example.movie.auth.CineSphereDarkColors
 import com.example.movie.components.MovieVerticalList
 import com.example.movie.movie.PopularMovie
 import com.example.movie.room.CacheRepo
@@ -85,91 +88,78 @@ fun OfflineSavedMovieScreen(
         val movies=cacheVm.get_movies()
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                modifier = Modifier.heightIn(min = 56.dp),
-                title = { Text("Saved Movie") },
-                navigationIcon = {
-                    IconButton(
-                        onClick = {
-                            scope.launch { drawerState.open() }
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Menu,
-                            contentDescription = "Open navigation drawer"
-                        )
-                    }
-                },
+    MaterialTheme(colorScheme = CineSphereDarkColors) {
+        val colors = MaterialTheme.colorScheme
 
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = Color.Black,
-                    navigationIconContentColor = Color.Black,
-                    actionIconContentColor = Color.Black
-                ),
-                actions = {
-                    IconButton(onClick = { mainNavController.navigate("all_users")}) {
-                        Icon(
-                            imageVector = Icons.Default.Message,
-                            contentDescription = "Messages"
-                        )
-                    }
-                }
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = {
-            }) {
-                Icon(
-                    imageVector = Icons.Default.Cases,
-                    contentDescription = "Add"
+        Scaffold(
+            containerColor = colors.background,
+            topBar = {
+                TopAppBar(
+                    modifier = Modifier.heightIn(min = 56.dp),
+                    title = { Text("Saved Movie") },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = {
+                                mainNavController.popBackStack()
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowBack,
+                                contentDescription = "Navigate back"
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = colors.surface,
+                        titleContentColor = colors.onSurface,
+                        navigationIconContentColor = colors.onSurface,
+                        actionIconContentColor = colors.onSurface
+                    )
                 )
             }
+        ) { innerPadding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.background)
+                    .padding(innerPadding)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+
+                when (val state = getMovieState) {
+                    is GetSavedMovieState.Loading -> {
+                        item { CircularProgressIndicator() }
+                    }
+
+                    is GetSavedMovieState.Success -> {
+                        items(
+                            items = state.data,
+                            key = { it.movie_id }
+                        ) { movieEntity -> // movieEntity is a single MovieEntity
+                            MovieCard(
+                                onCardClick = { /* navigate using movieEntity.movie_id */ },
+                                movie = movieEntity
+                            )
+                        }
+                    }
+
+                    is GetSavedMovieState.Error -> {
+                        item { Text(text = state.message) }
+                    }
+
+                    else -> {
+
+                    }
+                }
+
+
+            }
+
+
         }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White)
-                .padding(innerPadding)
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
 
-
-           when(val state=getMovieState){
-               is GetSavedMovieState.Loading -> {
-                   item{ CircularProgressIndicator() }
-               }
-               is GetSavedMovieState.Success -> {
-                   items(
-                       items = state.data,
-                       key = { it.movie_id }
-                   ) { movieEntity -> // movieEntity is a single MovieEntity
-                       MovieCard(
-                           onCardClick = { /* navigate using movieEntity.movie_id */ },
-                           movie = movieEntity
-                       )
-                   }
-               }
-               is GetSavedMovieState.Error -> {
-                   item { Text(text = state.message) }
-               }
-               else -> {
-
-               }
-           }
-
-
-        }
-
-
-
-
-        }
-
+    }
 
         }
 
@@ -177,7 +167,8 @@ fun OfflineSavedMovieScreen(
 @Composable
 fun MovieCard(
     onCardClick : () -> Unit = {},
-    movie: MovieEntity) {
+    movie: MovieEntity
+) {
     Card(
         onClick = onCardClick,
         modifier = Modifier.fillMaxWidth(),
