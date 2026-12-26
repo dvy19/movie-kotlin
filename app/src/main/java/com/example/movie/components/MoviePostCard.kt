@@ -77,7 +77,9 @@ fun MoviePostCard(
 
                 Spacer(modifier = Modifier.width(10.dp))
 
-                Column(modifier = Modifier.weight(1f)) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                ) {
                     Text(
                         text = post.user.name,
                         style = MaterialTheme.typography.titleSmall.copy(

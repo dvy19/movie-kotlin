@@ -50,13 +50,25 @@ data class USerProfileRes(
     var data:User
 )
 
+/*
+{
+    "city": "\"Delhi\"",
+    "gender": "\"female\"",
+    "user": 42,
+    "profile": null,
+    "name": "\"Taniya Paul\"",
+    "mail": "taniya32@gmail.com",
+    "country": "\"IN\""
+}
+ */
 data class User(
     var name:String,
     var gender:String,
     var profile:String?,
     var city:String,
     var mail:String,
-    var user:Int
+    var user:Int,
+    var country:String
 )
 
 

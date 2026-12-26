@@ -125,6 +125,13 @@ sealed class GetMySurveysState{
     data class Error(val message: String) : GetMySurveysState()
 }
 
+
+sealed class GetPersonPosts{
+    object Idle : GetPersonPosts()
+    object Loading : GetPersonPosts()
+    data class Success(val data: PostResponse) : GetPersonPosts()
+    data class Error(val message: String) : GetPersonPosts()
+}
 class CommViewModel(
     private val repo: CommRepo
 ) : ViewModel() {
@@ -178,6 +185,11 @@ class CommViewModel(
 
     private val _getMySurveys=MutableStateFlow<GetMySurveysState>(GetMySurveysState.Idle)
     val getMySurveyState = _getMySurveys.asStateFlow()
+
+    private val _getPersonPosts=MutableStateFlow<GetPersonPosts>(GetPersonPosts.Idle)
+    val getPersonPostsState = _getPersonPosts.asStateFlow()
+
+
 
 
     fun get_my_surveys(){
@@ -408,6 +420,27 @@ class CommViewModel(
         }
     }
 
+    fun get_person_posts(id:Int){
+        _getPersonPosts.value = GetPersonPosts.Loading
+
+        viewModelScope.launch {
+            try {
+                val response = repo.getPersonPosts(id)
+
+                if (response.isSuccessful) {
+                    response.body()?.let {
+                        _getPersonPosts.value = GetPersonPosts.Success(it)
+                    } ?: throw Exception("Response body is null")
+                }
+                }
+            catch (e: Exception) {
+                _getPersonPosts.value = GetPersonPosts.Error(e.message ?: "An error occurred")
+            }
+
+
+        }
+
+    }
 
 
 

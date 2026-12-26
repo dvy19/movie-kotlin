@@ -68,6 +68,15 @@ fun SurveyDetailScreen(
 
     val getSingleSurveyState by viewModel.getSingleSurveyState.collectAsState()
 
+    val userSurveyResponseState by viewModel.userSurveyResponseState.collectAsState()
+
+    LaunchedEffect(userSurveyResponseState) {
+        if (userSurveyResponseState is UserSurveyResponseState.Success) {
+            Log.d("SurveyDetailScreen", "Survey submitted successfully")
+            mainNavController.popBackStack()
+        }
+    }
+
     LaunchedEffect(Unit){
 
         id?.let{
@@ -561,6 +570,7 @@ private fun QuestionCard(
 
 @Composable
 private fun SurveyBottomBar(
+
     currentPage: Int,
     totalPages: Int,
     isLastPage: Boolean,

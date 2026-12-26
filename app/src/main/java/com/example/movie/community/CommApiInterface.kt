@@ -32,6 +32,15 @@ interface CommApiInterface {
         @Query("category") category: String?=null
     ) : Response<PostResponse>
 
+    @GET("movies/get-person-posts/{id}/")
+    suspend fun getPersonPosts(
+        @Header("Authorization") token: String,
+        @Path("id") id: Int,
+        //@Query("page") page: Int,
+       // @Query("category") category: String?=null
+    ) : Response<PostResponse>
+
+
     @GET("movies/posts/me")
     suspend fun getMyPosts(
         @Header("Authorization") token: String,

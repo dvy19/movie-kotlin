@@ -148,6 +148,7 @@ fun MovieFeedScreen(
                         ) { post ->
                             MoviePostCard(
                                 post = post,
+                                onCardClick = {mainNavController.navigate("other_person/${post.}")}
 
                             )
                         }

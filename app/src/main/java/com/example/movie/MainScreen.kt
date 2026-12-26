@@ -30,6 +30,7 @@ import com.example.movie.screens.MovieSearchScreenState
 import com.example.movie.screens.MoviesByGenre
 import com.example.movie.screens.MySurveyScreen
 import com.example.movie.screens.OfflineSavedMovieScreen
+import com.example.movie.screens.PersonDetailScreen
 import com.example.movie.screens.ProfileScreen
 import com.example.movie.screens.SearchGroupScreen
 import com.example.movie.screens.Settings
@@ -230,6 +231,23 @@ fun MainScreen(
                 MovieDetailScreen(
                     mainNavController = mainNavController,
                     movie_id = id
+                )
+            }
+
+            composable(
+                route ="other_person/{id}",
+                arguments = listOf(
+                    navArgument("id") {
+                        type = NavType.IntType
+                    }
+                )
+            ) { backStackEntry ->
+
+                val id = backStackEntry.arguments?.getInt("id")
+
+                PersonDetailScreen(
+                    mainNavController,
+                    id
                 )
             }
 

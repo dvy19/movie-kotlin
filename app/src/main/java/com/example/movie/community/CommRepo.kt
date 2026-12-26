@@ -144,6 +144,14 @@ class CommRepo(
         )
     }
 
+    suspend fun getPersonPosts(id:Int): Response<PostResponse>
+    {
+        return api.getPersonPosts(
+            token="Bearer $token",
+            id=id
+        )
+    }
+
     suspend fun joinGroup(
         body: JoinGroupReq
     ): Response<JoinGroupRes> {
